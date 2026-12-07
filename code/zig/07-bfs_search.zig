@@ -2,10 +2,7 @@ const std = @import("std");
 const print = std.debug.print;
 const time = std.time;
 const Timestamp = std.Io.Timestamp;
-const allocator = std.heap.page_allocator;
 const Allocator = std.mem.Allocator;
-
-const MAX_NODES: usize = 50_000; // Adjust as needed
 
 /// Node structure for adjacency list
 const Node = struct {
@@ -16,12 +13,11 @@ const Node = struct {
 /// Graph structure
 const Graph = struct {
     numVertices: usize,
-    adjLists: []?*Node, // Array of optional pointers to Nodes
-    visited: []bool, // Array of visited flags
+    adjLists: []?*Node,
+    visited: []bool,
 
     /// Deinitialize the graph by freeing allocated memory
     fn deinit(self: *Graph, alloc: Allocator) void {
-        // Free all nodes in adjacency lists
         for (self.adjLists) |nodePtr| {
             var node = nodePtr;
             while (node) |currentNode| {
@@ -35,59 +31,47 @@ const Graph = struct {
     }
 };
 
-/// Queue structure for BFS
-const Queue = struct {
-    items: [MAX_NODES]usize, // Fixed-size array for simplicity
-    front: ?usize,
-    rear: ?usize,
-
-    /// Initialize a new queue
-    pub fn init() Queue {
-        return Queue{
-            .items = undefined, // Items will be uninitialized initially
-            .front = null,
-            .rear = null,
-        };
-    }
-
-    /// Check if the queue is empty
-    fn isEmpty(self: *Queue) bool {
-        return self.rear == null;
-    }
-
-    /// Enqueue function
-    fn enqueue(self: *Queue, value: usize) !void {
-        if (self.rear == null) {
-            self.rear = 0;
-        } else {
-            if (self.rear.? == MAX_NODES - 1) return QueueError.QueueFull;
-        }
-        if (self.front == null) self.front = 0;
-        self.rear.? += 1;
-        self.items[self.rear.?] = value;
-    }
-
-    /// Dequeue function
-    fn dequeue(self: *Queue) !usize {
-        if (self.isEmpty()) {
-            return error.QueueEmpty;
-        } else {
-            const item = self.items[self.front.?];
-            self.front.? += 1;
-            if (self.front.? > self.rear.?) {
-                // Reset the queue
-                self.front = null;
-                self.rear = null;
-            }
-            return item;
-        }
-    }
-};
-
 /// Error definitions for Queue operations
 const QueueError = error{
     QueueFull,
     QueueEmpty,
+};
+
+/// Dynamically sized FIFO queue for BFS
+const Queue = struct {
+    items: []usize,
+    front: usize,
+    rear: usize,
+
+    fn init(alloc: Allocator, capacity: usize) !Queue {
+        const items = try alloc.alloc(usize, capacity);
+        return Queue{
+            .items = items,
+            .front = 0,
+            .rear = 0,
+        };
+    }
+
+    fn deinit(self: *Queue, alloc: Allocator) void {
+        alloc.free(self.items);
+    }
+
+    fn isEmpty(self: *const Queue) bool {
+        return self.front == self.rear;
+    }
+
+    fn enqueue(self: *Queue, value: usize) QueueError!void {
+        if (self.rear >= self.items.len) return QueueError.QueueFull;
+        self.items[self.rear] = value;
+        self.rear += 1;
+    }
+
+    fn dequeue(self: *Queue) QueueError!usize {
+        if (self.isEmpty()) return QueueError.QueueEmpty;
+        const item = self.items[self.front];
+        self.front += 1;
+        return item;
+    }
 };
 
 /// Function to create a node
@@ -103,16 +87,22 @@ fn createNode(alloc: Allocator, v: usize) !*Node {
 /// Function to create a graph
 fn createGraph(alloc: Allocator, vertices: usize) !*Graph {
     const graph = try alloc.create(Graph);
-    graph.numVertices = vertices;
+    errdefer alloc.destroy(graph);
 
-    graph.adjLists = try alloc.alloc(?*Node, vertices);
-    graph.visited = try alloc.alloc(bool, vertices);
+    const adjLists = try alloc.alloc(?*Node, vertices);
+    errdefer alloc.free(adjLists);
 
-    for (0..vertices) |i| {
-        graph.adjLists[i] = null;
-        graph.visited[i] = false;
-    }
+    const visited = try alloc.alloc(bool, vertices);
+    errdefer alloc.free(visited);
 
+    @memset(adjLists, null);
+    @memset(visited, false);
+
+    graph.* = Graph{
+        .numVertices = vertices,
+        .adjLists = adjLists,
+        .visited = visited,
+    };
     return graph;
 }
 
@@ -130,8 +120,11 @@ fn addEdge(alloc: Allocator, graph: *Graph, src: usize, dest: usize) !void {
 }
 
 /// BFS algorithm
-fn bfs(graph: *Graph, startVertex: usize) !void {
-    var q = Queue.init();
+fn bfs(alloc: Allocator, graph: *Graph, startVertex: usize) !void {
+    if (startVertex >= graph.numVertices) return;
+
+    var q = try Queue.init(alloc, graph.numVertices);
+    defer q.deinit(alloc);
 
     graph.visited[startVertex] = true;
     try q.enqueue(startVertex);
@@ -155,14 +148,10 @@ fn bfs(graph: *Graph, startVertex: usize) !void {
 /// Main function to demonstrate BFS and measure execution time.
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
+    const allocator = init.gpa;
     const N_values = [_]usize{ 1_000, 5_000, 10_000, 20_000, 50_000 };
 
     for (N_values) |N| {
-        if (N > MAX_NODES) {
-            print("N exceeds MAX_NODES limit.\n", .{});
-            continue;
-        }
-
         const graph = try createGraph(allocator, N);
         defer allocator.destroy(graph);
         defer graph.deinit(allocator);
@@ -176,7 +165,7 @@ pub fn main(init: std.process.Init) !void {
         const start = Timestamp.now(io, .awake);
 
         // Perform BFS starting from vertex 0
-        try bfs(graph, 0);
+        try bfs(allocator, graph, 0);
 
         // Measure end time
         const end = Timestamp.now(io, .awake);

@@ -2,87 +2,70 @@ const std = @import("std");
 const print = std.debug.print;
 const time = std.time;
 const Timestamp = std.Io.Timestamp;
-const allocator = std.heap.page_allocator;
 const Allocator = std.mem.Allocator;
 const Random = std.Random;
 
-/// Function to perform Merge Sort on an array.
-///
-/// # Parameters
-///
-/// - `allocator`: The allocator to use for temporary arrays.
-/// - `arr`: The array to sort.
-/// - `left`: The starting index of the array.
-/// - `right`: The ending index of the array.
-fn mergeSort(alloc: Allocator, arr: []usize, left: usize, right: usize) !void {
-    if (left < right) {
-        // Same as (left + right)/2 but avoids overflow
-        const mid: usize = left + @divFloor(right - left, 2);
+/// Function to merge two sorted subarrays of `arr` using a shared scratch buffer.
+/// First subarray is `arr[left..mid+1]`.
+/// Second subarray is `arr[mid+1..right+1]`.
+fn merge(arr: []usize, temp: []usize, left: usize, mid: usize, right: usize) void {
+    var i: usize = left;
+    var j: usize = mid + 1;
+    var k: usize = left;
 
-        // Sort first and second halves
-        try mergeSort(alloc, arr, left, mid);
-        try mergeSort(alloc, arr, mid + 1, right);
-
-        try merge(alloc, arr, left, mid, right);
-    }
-}
-
-/// Function to merge two subarrays of `arr`.
-/// First subarray is `arr[left..mid+1]`
-/// Second subarray is `arr[mid+1..right+1]`
-///
-/// # Parameters
-///
-/// - `allocator`: The allocator to use for temporary arrays.
-/// - `arr`: The main array containing both subarrays.
-/// - `left`: The starting index of the first subarray.
-/// - `mid`: The ending index of the first subarray.
-/// - `right`: The ending index of the second subarray.
-fn merge(alloc: Allocator, arr: []usize, left: usize, mid: usize, right: usize) !void {
-    const n1 = mid - left + 1;
-    const n2 = right - mid;
-
-    // Create temp arrays
-    var L = try alloc.alloc(usize, n1);
-    defer alloc.free(L);
-    var R = try alloc.alloc(usize, n2);
-    defer alloc.free(R);
-
-    // Copy data to temp arrays L[] and R[]
-    for (0..n1) |i| L[i] = arr[left + i];
-    for (0..n2) |j| R[j] = arr[mid + 1 + j];
-
-    // Merge the temp arrays back into arr[left..right]
-    var i: usize = 0; // Initial index of first subarray
-    var j: usize = 0; // Initial index of second subarray
-    var k: usize = left; // Initial index of merged subarray
-
-    while (i < n1 and j < n2) {
-        if (L[i] <= R[j]) {
-            arr[k] = L[i];
+    while (i <= mid and j <= right) {
+        if (arr[i] <= arr[j]) {
+            temp[k] = arr[i];
             i += 1;
         } else {
-            arr[k] = R[j];
+            temp[k] = arr[j];
             j += 1;
         }
         k += 1;
     }
 
-    // Copy the remaining elements of L[], if any
-    while (i < n1) : ({
+    while (i <= mid) : ({
         i += 1;
         k += 1;
     }) {
-        arr[k] = L[i];
+        temp[k] = arr[i];
     }
 
-    // Copy the remaining elements of R[], if any
-    while (j < n2) : ({
+    while (j <= right) : ({
         j += 1;
         k += 1;
     }) {
-        arr[k] = R[j];
+        temp[k] = arr[j];
     }
+
+    @memcpy(arr[left .. right + 1], temp[left .. right + 1]);
+}
+
+/// Recursive helper for Merge Sort.
+fn mergeSortRec(arr: []usize, temp: []usize, left: usize, right: usize) void {
+    if (left < right) {
+        // Same as (left + right)/2 but avoids overflow
+        const mid: usize = left + (right - left) / 2;
+
+        mergeSortRec(arr, temp, left, mid);
+        mergeSortRec(arr, temp, mid + 1, right);
+        merge(arr, temp, left, mid, right);
+    }
+}
+
+/// Function to perform Merge Sort on an array.
+///
+/// # Parameters
+///
+/// - `alloc`: The allocator to use for the temporary scratch buffer.
+/// - `arr`: The array to sort.
+fn mergeSort(alloc: Allocator, arr: []usize) !void {
+    if (arr.len <= 1) return;
+
+    const temp = try alloc.alloc(usize, arr.len);
+    defer alloc.free(temp);
+
+    mergeSortRec(arr, temp, 0, arr.len - 1);
 }
 
 /// Function to verify if an array is sorted.
@@ -90,8 +73,10 @@ fn merge(alloc: Allocator, arr: []usize, left: usize, mid: usize, right: usize) 
 /// # Parameters
 ///
 /// - `arr`: The array to check.
-fn isSorted(arr: []usize) bool {
+fn isSorted(arr: []const usize) bool {
     const n = arr.len;
+    if (n <= 1) return true;
+
     for (0..n - 1) |i| {
         if (arr[i] > arr[i + 1]) {
             return false;
@@ -103,29 +88,28 @@ fn isSorted(arr: []usize) bool {
 /// Main function to demonstrate Merge Sort and measure execution time.
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
-    const N_values = [_]usize{ 10_000, 20_000, 30_000, 40_000 };
-
-    // Seedthe random number generator
-    var rng = Random.DefaultPrng.init(123); // Xoshiro256 is good enough
+    const allocator = init.gpa;
+    const N_values = [_]usize{ 100_000, 200_000, 400_000, 800_000 };
 
     for (N_values) |N| {
+        // Seed the random number generator per test for reproducibility
+        var rng = Random.DefaultPrng.init(123);
+        const rand = rng.random();
+
         // Allocate memory for the array
-        var arr = try allocator.alloc(usize, N);
+        const arr = try allocator.alloc(usize, N);
         defer allocator.free(arr);
 
         // Fill the array with random integers
         for (0..N) |i| {
-            const random_value: usize = rng.next() % N;
-            arr[i] = random_value;
+            arr[i] = rand.uintLessThan(usize, N);
         }
 
         // Measure the start time
         const start = Timestamp.now(io, .awake);
 
         // Perform Merge Sort
-        const left: usize = 0;
-        const right = arr.len - 1;
-        try mergeSort(allocator, arr, left, right);
+        try mergeSort(allocator, arr);
 
         // Measure the end time
         const end = Timestamp.now(io, .awake);

@@ -2,7 +2,6 @@ const std = @import("std");
 const print = std.debug.print;
 const time = std.time;
 const Timestamp = std.Io.Timestamp;
-const allocator = std.heap.page_allocator;
 
 /// Function to perform linear search on an array.
 ///
@@ -24,11 +23,12 @@ fn linearSearch(arr: []const usize, x: usize) ?usize {
 /// Main function to demonstrate linear search and measure execution time.
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
+    const allocator = init.gpa;
     const N_values = [_]usize{ 1_000_000, 2_000_000, 4_000_000, 8_000_000, 16_000_000 };
 
     for (N_values) |N| {
         // Allocate memory for the array
-        var arr = try allocator.alloc(usize, N);
+        const arr = try allocator.alloc(usize, N);
         defer allocator.free(arr);
 
         // Fill the array with sequential elements

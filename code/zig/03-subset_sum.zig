@@ -5,7 +5,7 @@ const print = std.debug.print;
 ///
 /// # Parameters
 ///
-/// - `set`: The set of numbers
+/// - `set`: The set of numbers (length must be < 64)
 /// - `target`: The target sum
 ///
 /// # Returns
@@ -13,13 +13,16 @@ const print = std.debug.print;
 /// `true` if there is a subset that sums to the target, `false` otherwise
 fn subsetSum(set: []const i32, target: i32) bool {
     const n: usize = set.len;
-    const num_subsets = @as(u8, 1) <<| n;
+    if (n >= 64) return false;
+
+    const num_subsets: u64 = @as(u64, 1) << @intCast(n);
     // Iterate through all possible subsets
-    for (0..num_subsets) |i| {
+    var i: u64 = 0;
+    while (i < num_subsets) : (i += 1) {
         var sum: i32 = 0;
         for (0..n) |j| {
             // Verify if the j-th element is in the subset
-            if ((i & (@as(u8, 1) <<| j)) != 0) {
+            if ((i & (@as(u64, 1) << @intCast(j))) != 0) {
                 sum += set[j];
             }
         }

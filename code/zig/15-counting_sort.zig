@@ -3,26 +3,26 @@ const print = std.debug.print;
 const time = std.time;
 const Timestamp = std.Io.Timestamp;
 const Allocator = std.mem.Allocator;
-const allocator = std.heap.page_allocator;
 const Random = std.Random;
 
 /// Function to perform Counting Sort on an array.
 ///
 /// # Parameters
 ///
-/// - `allocator`: The allocator to use for temporary arrays.
+/// - `alloc`: The allocator to use for temporary arrays.
 /// - `arr`: The array to sort.
 /// - `max_value`: The maximum possible value in the array.
 fn countingSort(alloc: Allocator, arr: []usize, max_value: usize) !void {
     const n = arr.len;
+    if (n <= 1) return;
 
     // Create count array with size max_value + 1, initialized to zero
-    var count = try alloc.alloc(usize, max_value + 1);
+    const count = try alloc.alloc(usize, max_value + 1);
     defer alloc.free(count);
     @memset(count, 0);
 
     // Create output array
-    var output = try alloc.alloc(usize, n);
+    const output = try alloc.alloc(usize, n);
     defer alloc.free(output);
 
     // Store the count of each element
@@ -55,8 +55,10 @@ fn countingSort(alloc: Allocator, arr: []usize, max_value: usize) !void {
 /// # Parameters
 ///
 /// - `arr`: The array to check.
-fn isSorted(arr: []usize) bool {
+fn isSorted(arr: []const usize) bool {
     const n = arr.len;
+    if (n <= 1) return true;
+
     for (0..n - 1) |i| {
         if (arr[i] > arr[i + 1]) {
             return false;
@@ -68,27 +70,28 @@ fn isSorted(arr: []usize) bool {
 /// Main function to demonstrate Counting Sort and measure execution time.
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
-    const N_values = [_]usize{ 10_000, 20_000, 30_000, 40_000 };
-
-    // Seed the random number generator
-    var rng = Random.DefaultPrng.init(123); // Xoshiro256 is good enough
+    const allocator = init.gpa;
+    const N_values = [_]usize{ 100_000, 200_000, 400_000, 800_000 };
+    const max_value: usize = 1_000_000;
 
     for (N_values) |N| {
+        // Seed the random number generator per test for reproducibility
+        var rng = Random.DefaultPrng.init(123);
+        const rand = rng.random();
+
         // Allocate memory for the array
-        var arr = try allocator.alloc(usize, N);
+        const arr = try allocator.alloc(usize, N);
         defer allocator.free(arr);
 
-        // Fill the array with random integers
+        // Fill the array with random integers between 0 and max_value
         for (0..N) |i| {
-            const random_value: usize = rng.next() % N;
-            arr[i] = random_value;
+            arr[i] = rand.uintAtMost(usize, max_value);
         }
 
         // Measure the start time
         const start = Timestamp.now(io, .awake);
 
         // Perform Counting Sort
-        const max_value: usize = 1_000_000;
         try countingSort(allocator, arr, max_value);
 
         // Measure the end time
@@ -102,7 +105,7 @@ pub fn main(init: std.process.Init) !void {
         const is_sorted = isSorted(arr);
 
         // Print the result and time
-        print("Insertion Sort with N = {d}\n", .{N});
+        print("Counting Sort with N = {d}\n", .{N});
         if (is_sorted) {
             print("Array is sorted.\n", .{});
         } else {
