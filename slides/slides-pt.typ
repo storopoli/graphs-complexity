@@ -48,10 +48,10 @@ Blank space can be filled with vertical spaces like #v(1fr).
   width: 50%,
 )]
 
-== Teoria Computação
+== Teoria da Computação
 
 #align(horizon)[
-  A *teoria da computação* é subcampo da ciência da computação e matemática que
+  A *teoria da computação* é um subcampo da ciência da computação e matemática que
   busca determinar quais problemas podem ser computados em um dado modelo de
   computação.
 
@@ -115,7 +115,7 @@ Blank space can be filled with vertical spaces like #v(1fr).
 #align(horizon)[
   Usamos a notação $O$ para descrever a complexidade de um algoritmo.
   - $O(1)$ (complexidade *constante*):
-    - Acessar uma _array_
+    - Acessar um _array_
     - Inserir um nó em uma lista encadeada
     - Inserção e remoção em uma fila
   - $O(log n)$ (complexidade *logarítmica*):
@@ -197,7 +197,7 @@ A @graph, por exemplo:
 
 == Grafos Direcionados
 
-Grafos podem ser *direcionados* ou *_não_-direcionados*.
+Grafos podem ser *direcionados* ou *_não_ direcionados*.
 
 #align(horizon + center)[
   #figure(
@@ -303,11 +303,13 @@ Primeira aplicação prática da teoria dos grafos, resolvida por Euler em 1736.
 == Solução das 7 pontes
 
 #align(horizon)[
-  A solução do problema de Königsberg foi dada por Euler. O grafo precisa de *duas
-    condições* para ser resolvido:
+  A solução do problema de Königsberg foi dada por Euler. Um grafo não
+  direcionado possui um caminho Euleriano se e somente se satisfizer *duas
+  condições*:
 
-  - O grafo deve ser *totalmente conectado*
-  - O grafo deve ter exatamente *0 ou 2 vértices de grau ímpar*
+  - Todos os vértices de grau não nulo pertencem a uma *única componente conexa*
+  - O grafo possui exatamente *0* (circuito Euleriano) ou *2* (caminho Euleriano
+    aberto) *vértices de grau ímpar*
 ]
 
 == #link(
@@ -359,8 +361,9 @@ vértices das arestas, mas pode incluir vértices adicionais.
 
 == Subgrafo Induzido
 
-Um *subgrafo induzido* é um subgrafo que *inclui todos os vértices e arestas*
-cujos extremos pertencem ao subconjunto de vértices.
+Um *subgrafo induzido* de $G$ formado a partir de um subconjunto de vértices
+$V' subset.eq V$ inclui *todas as arestas de $G$* cujos extremos pertencem ambos
+a $V'$.
 
 #align(horizon + center)[
   #figure(
@@ -371,18 +374,60 @@ cujos extremos pertencem ao subconjunto de vértices.
 
 == Isomorfismo
 
-Um isomorfismo dos grafos $G$ e $H$ e uma bijeção#footnote[
+Um isomorfismo entre os grafos $G$ e $H$ é uma bijeção#footnote[
   uma função que estabelece uma correspondência biunívoca entre os elementos de
   dois conjuntos.
 ]
-entre os conjuntos de vértices de $G$ e $H$:
+$f: V(G) -> V(H)$ que preserva adjacência:
 
-$ f: V(G) -> V(H) $
+$ forall u, v in V(G), quad (u, v) in E(G) <==> (f(u), f(v)) in E(H) $
 
 #align(horizon + center)[
   #figure(
-    image("images/graph_isomorphism.png", width: 66%),
-    caption: "Grafos Isomórficos",
+    grid(
+      columns: 2,
+      gutter: 8mm,
+      align: center + horizon,
+      raw-render(
+        ```dot
+        graph G {
+          layout=neato;
+          node [shape=circle, style=filled, width=0.45, fixedsize=true];
+          a [pos="0,1.2!", fillcolor="#ffcccc"];
+          b [pos="1.14,0.37!", fillcolor="#ffe5cc"];
+          c [pos="0.71,-0.97!", fillcolor="#ffffcc"];
+          d [pos="-0.71,-0.97!", fillcolor="#ccffcc"];
+          e [pos="-1.14,0.37!", fillcolor="#cce5ff"];
+          a -- b;
+          b -- c;
+          c -- d;
+          d -- e;
+          e -- a;
+        }
+        ```,
+        width: 60%,
+      ),
+      raw-render(
+        ```dot
+        graph H {
+          layout=neato;
+          node [shape=circle, style=filled, width=0.45, fixedsize=true];
+          1 [pos="0,1.2!", fillcolor="#ffcccc"];
+          4 [pos="1.14,0.37!", fillcolor="#ccffcc"];
+          2 [pos="0.71,-0.97!", fillcolor="#ffe5cc"];
+          5 [pos="-0.71,-0.97!", fillcolor="#cce5ff"];
+          3 [pos="-1.14,0.37!", fillcolor="#ffffcc"];
+          1 -- 2;
+          2 -- 3;
+          3 -- 4;
+          4 -- 5;
+          5 -- 1;
+        }
+        ```,
+        width: 60%,
+      ),
+    ),
+    caption: [Grafos isomorfos $G$ e $H$ sob $f(a)=1, f(b)=2, f(c)=3, f(d)=4, f(e)=5$],
   ) <isomorphic-graphs>
 ]
 
@@ -442,8 +487,8 @@ $ f: V(G) -> V(H) $
     $n$ é o número de vértices do grafo.
   ]:
 
-  - Simétrica para grafos não-direcionados
-  - Não-simétrica para grafos direcionados
+  - Simétrica para grafos não direcionados
+  - Não necessariamente simétrica para grafos direcionados
   - Custo de espaço $O(n^2)$
   - Custo de construção $O(n^2)$
   - Custo de busca de arestas $O(1)$
@@ -498,15 +543,15 @@ $ f: V(G) -> V(H) $
     $n$ é o número de vértices do grafo e $m$ é o número de arestas.
   ]:
 
-  - Custo de espaço $O(n + m)$#footnote[para grafos não-direcionados.]<adjacency-list-cost>
-  - Custo de construção $O(m)$#footnote(<adjacency-list-cost>)
+  - Custo de espaço $O(n + m)$ (tanto para grafos direcionados quanto não direcionados)
+  - Custo de construção $O(n + m)$
   - Custo de busca de arestas $O("deg"(v))$ (pior caso $O(n)$)
 ]
 
 == Parte Prática (C ou pseudocódigo)
 
 #align(horizon)[
-  - Representar um grafo direcionado e não-direcionado
+  - Representar um grafo direcionado e não direcionado
   - Parsear um grafo de uma matriz de adjacência
   - Parsear um grafo de uma lista de adjacência
 ]
@@ -590,10 +635,13 @@ $ f: V(G) -> V(H) $
 == Caminho Euleriano
 
 #align(horizon)[
-  *Caminho Euleriano* é o caminho que usa cada aresta exatamente uma vez. Se tal
-  caminho existir, o grafo é chamado traversável.
+  Um *caminho Euleriano* (ou *trilha Euleriana*) é um caminho que usa cada
+  aresta exatamente uma vez (vértices podem se repetir). Se tal caminho existir,
+  o grafo é chamado percorrível.
 
-  Um *ciclo Euleriano* é um ciclo que usa cada aresta exatamente uma vez.
+  Um *circuito Euleriano* (frequentemente chamado de *ciclo Euleriano*) é uma
+  trilha fechada que começa e termina no mesmo vértice e usa cada aresta
+  exatamente uma vez.
 ]
 
 == Caminho Hamiltoniano
@@ -602,9 +650,10 @@ $ f: V(G) -> V(H) $
   *Caminho Hamiltoniano* é o caminho que visita cada vértice exatamente uma vez.
 
   Um *ciclo Hamiltoniano*#footnote[
-    curiosidade: um dos primeiros esquemas de zero-knowledge proofs foi baseado em
-    achar um ciclo Hamiltoniano em um grafo gigante. Para mais detalhes, veja a #link("https://en.wikipedia.org/wiki/Zero-knowledge_proof#Hamiltonian_cycle_for_a_large_graph")[Wikipedia]
-    e o #link("https://web.archive.org/web/20230103032937/http://euler.nmt.edu/~brian/students/pope.pdf")[paper original].
+    curiosidade: um dos primeiros esquemas de provas de conhecimento zero
+    (introduzido por Manuel Blum em 1986) foi baseado em encontrar um ciclo
+    Hamiltoniano em um grafo grande. Para mais detalhes, veja a #link("https://en.wikipedia.org/wiki/Zero-knowledge_proof#Hamiltonian_cycle_for_a_large_graph")[Wikipedia]
+    e esta #link("https://web.archive.org/web/20230103032937/http://euler.nmt.edu/~brian/students/pope.pdf")[exposição introdutória].
   ] é um ciclo que visita cada vértice uma só vez.
 ]
 
@@ -639,17 +688,17 @@ delas), retornando à cidade de origem.
       ```,
       width: 50%,
     ),
-    caption: "Problema do Cacheiro-Viajante",
+    caption: "Problema do Caixeiro-Viajante",
   ) <travelling-salesman-problem>
 ]
 
 #pagebreak()
 
 #align(horizon)[
-  Formulando em termos de grafos, o PCV é um problema de encontrar um ciclo
-  Hamiltoniano tal que o custo do ciclo seja o menor possível.
+  Formulando em termos de grafos, o PCV é o problema de encontrar um ciclo
+  Hamiltoniano $(v_1, v_2, dots, v_n, v_1)$ de custo total mínimo:
 
-  $ C = min_("ciclo") sum_(i=1)^n c_(i, i+1) $
+  $ C = min_((v_1, dots, v_n)) sum_(i=1)^n c_(v_i, v_(i+1)), quad "com" v_(n+1) = v_1 $
 ]
 
 == Parte Prática (C ou pseudocódigo)
@@ -754,7 +803,7 @@ Subárvores são árvores que são subconjuntos de uma árvore.
       width: 66%,
     ),
     caption: "Árvore Estrela",
-  ) <tree-path>
+  ) <tree-star>
 ]
 
 #pagebreak()
@@ -807,8 +856,8 @@ Subárvores são árvores que são subconjuntos de uma árvore.
 
 == Árvores Balanceadas
 
-Uma árvore é *balanceada* se a diferença de altura entre as subárvores esquerda
-e direita é no máximo 1.
+Uma árvore binária é *balanceada em altura* se, *para todo nó*, a diferença de
+altura entre suas subárvores esquerda e direita for no máximo 1.
 
 #align(horizon + center)[
   #figure(
@@ -848,7 +897,7 @@ e direita é no máximo 1.
 
 #align(horizon)[
   - Detectar se um grafo é uma árvore (ou seja, se é acíclico e conectado)
-  - Detectar qual é o vértice raiz de uma árvore
+  - Detectar qual é o vértice raiz de uma árvore direcionada (enraizada)
 ]
 
 = Interlúdio: Funções Polinomiais e Exponenciais
@@ -862,13 +911,13 @@ e direita é no máximo 1.
 #align(horizon)[
   Uma função é polinomial se ela pode ser expressa na forma
 
-  $ O(a_n dot n^k + a_(n-1) dot n^(k-1) + ... + a_1 dot n + a_0) $
+  $ f(n) = a_k dot.c n^k + a_(k-1) dot.c n^(k-1) + dots.c + a_1 dot.c n + a_0 $
 
   onde:
 
   - $n$ é o tamanho da entrada
-  - $k$ é uma constante
-  - $a_n, a_{n-1}, ..., a_1, a_0$ são coeficientes constantes
+  - $k in NN_0$ é uma constante inteira não negativa (o grau)
+  - $a_k, a_(k-1), dots, a_1, a_0$ são coeficientes constantes ($a_k != 0$ para $k > 0$)
 ]
 
 == Exemplos
@@ -886,12 +935,12 @@ e direita é no máximo 1.
   #align(horizon)[
     A notação $O$ é usada para descrever a complexidade de um algoritmo.
 
-    Por exemplo, na função $n^3 + n^2 + 5n + 100$, a maior constante $k = 3$ assimptoticamente#footnote[
-      a medida que algo tende ao infinito, ou seja $lim -> oo$.
+    Por exemplo, na função $n^3 + n^2 + 5n + 100$, a maior constante $k = 3$ assintoticamente#footnote[
+      à medida que o tamanho da entrada cresce indefinidamente, ou seja, $n -> oo$.
     ]
     dominará o tempo de computação, então a complexidade é $O(n^3)$.
 
-    Também em notação $O$, desconhecemos os coeficientes constantes. Por exemplo, $O(3n^2)$ é
+    Também em notação $O$, desconsideramos os coeficientes constantes. Por exemplo, $O(3n^2)$ é
     simplificado para $O(n^2)$ e
     $50 O(1)$ é simplificado para $O(1)$.
   ]
@@ -903,7 +952,7 @@ e direita é no máximo 1.
   - Constante: $O(1)$
   - Logarítmica: $O(log n)$
   - Linear: $O(n)$
-  - Log-linear#footnote[também chamada de linearítimica.]: $O(n log n)$
+  - Log-linear#footnote[também chamada de linearítmica.]: $O(n log n)$
   - Quadrática: $O(n^2)$
   - Cúbica: $O(n^3)$
   - Polinomial: $O(n^k)$
@@ -912,21 +961,21 @@ e direita é no máximo 1.
 == Funções Exponenciais
 
 #align(horizon)[
-  Uma função tem crescimento exponencial quando pode ser limitada por
+  Uma função tem crescimento exponencial quando cresce na ordem de
 
-  $ O(c^n) $
+  $ c^n $
 
-  onde $c > 1$ é uma constante.
+  para alguma constante $c > 1$ (por exemplo, $Theta(c^n)$).
 
-  Por exemplo, $O(2^n)$ é uma complexidade exponencial#footnote[
+  Por exemplo, $O(2^n)$ é um limite superior exponencial#footnote[
     o expoente depende de $n$.
   ].
 ]
 
-== Tipos de Complexidade Exponencial
+== Classes de Crescimento Superpolinomial e Exponencial
 
 #align(horizon)[
-  - Exponencial: $2^n$
+  - Exponencial: $2^n$ (mais geralmente, $c^n$ com $c > 1$)
   - Fatorial: $n!$
   - Superexponencial: $n^n$
   - Duplamente exponencial: $2^(2^n)$
@@ -941,40 +990,42 @@ e direita é no máximo 1.
 == Definição
 
 #align(horizon)[
-  Complexidadiade computacional de um algoritmo é o *número de operações
-    computacionais (tais como operaçõe aritméticas, comparações,
-    e acessos a memória) requerido para sua execução*.
+  A complexidade computacional de um algoritmo é o *número de operações
+    computacionais (tais como operações aritméticas, comparações,
+    e acessos à memória) requerido para sua execução*.
 
   #v(1em)
 
-  Este número claramente depende do tamanho e da natureza dos inputs.
+  Este número claramente depende do tamanho e da natureza das entradas.
 ]
 
 == Complexidade Limitada
 
 #align(horizon)[
   Se a complexidade de um algoritmo é limitada por uma função $f(n)$, onde $f$ é
-  uma função polinomial de $n$ (tamanho do input), então o algoritmo é dito ter
+  uma função polinomial de $n$ (tamanho da entrada), então o algoritmo é dito ter
   complexidade *polinomial*.
 
   #v(1em)
 
-  Algoritmos com complexidade polinomial pertencem a classe $cal(P)$
+  Problemas de decisão solucionáveis por um algoritmo com complexidade de tempo
+  polinomial pertencem à classe $cal(P)$.
 ]
 
 == Classe $cal(P)$
 
 #align(horizon)[
   Um *problema de decisão* é um problema que tem como resposta *sim* ou *não*. Tal
-  problema pertence a classe $cal(P)$ se existe um algoritmo que solucione
-  qualquer instância do problema em *complexidade polinomial*.
+  problema pertence à classe $cal(P)$ se existe um algoritmo *determinístico* que
+  solucione qualquer instância do problema em *tempo polinomial*.
 ]
 
 == Classe $cal(N P)$
 
 #align(horizon)[
-  Um problema de decisão pertence a classe $cal(N P)$ se existe um *algoritmo em
-    tempo polinomial que _verifique_ a solução de um problema*.
+  Um problema de decisão pertence à classe $cal(N P)$ se existe um *algoritmo em
+    tempo polinomial que _verifique_ uma solução proposta (certificado)* para
+  qualquer instância com resposta "sim".
 
   #v(1em)
 
@@ -984,13 +1035,15 @@ e direita é no máximo 1.
 == Exemplos de Problemas $cal(P)$ e $cal(N P)$
 
 #align(horizon)[
-  - Classe $cal(P)$:
-    - Algoritmos de ordenação
-    - Algortimos de busca
+  - Classe $cal(P)$ (problemas de decisão):
+    - Busca de elemento ("$x$ está no _array_?")
+    - Conectividade em grafos ("Existe caminho entre $u$ e $v$?")
+    - Existência de caminho Euleriano
 
-  - Classe $cal(N P)$:
-    - Problema da fatoração de inteiros em primos
-    - Problema do caixeiro-viajante
+  - Classe $cal(N P)$ (problemas de decisão):
+    - Decisão de fatoração de inteiros ("$N$ tem fator $1 < d <= k$?")
+    - Existência de ciclo Hamiltoniano
+    - Problema do Caixeiro-Viajante (forma de decisão)
 ]
 
 == $cal(P)$ vs $cal(N P)$
@@ -1026,31 +1079,31 @@ e direita é no máximo 1.
 == $cal(N P)$-completos
 
 #align(horizon)[
-  Um problema $cal(N P)$-completo é um problema $cal(N P)$ que é *tão difícil
+  Um problema $cal(N P)$-completo é um problema em $cal(N P)$ que é *tão difícil
     quanto qualquer outro problema em $cal(N P)$*. Se um problema $cal(N P)$-completo
-  puder ser resolvido em tempo polinomial, então todos os problemas em $cal(N P)$-completo
-  também podem.
+  puder ser resolvido em tempo polinomial, então *todos os problemas em $cal(N P)$*
+  também podem ser resolvidos em tempo polinomial (ou seja, $cal(P) = cal(N P)$).
 ]
 
-== Satistifabilidade Booleana (SAT)
+== Satisfatibilidade Booleana (SAT)
 
 #align(horizon)[
   O problema de satisfatibilidade booleana (SAT) busca determinar se uma *fórmula
     proposicional pode ser tornada verdadeira* por meio de uma atribuição adequada
   ("solução") de valores de verdade para suas variáveis.
 
-  $ (a and b and c) or (d and e and f) or (g and h and i) or (j and k and l) $
+  $ (a or not b or c) and (not a or d or not e) and (b or not c or e) $
 
-  onde $a, b, c, d, e, f, g, h, i, j, k, l$ são variáveis booleanas, e $and$ (`AND`)
-  e $or$ (`OR`) são operadores booleanos.
+  onde $a, b, c, d, e$ são variáveis booleanas, e $and$ (`AND`), $or$ (`OR`) e
+  $not$ (`NOT`) são operadores booleanos.
 
   #pagebreak()
 
   #v(1em)
 
   Embora seja fácil verificar se uma determinada atribuição torna a fórmula
-  verdadeira, não se conhece um método essencialmente mais rápido para encontrar
-  uma atribuição satisfatória além de testar todas as atribuições sucessivamente.
+  verdadeira, não se conhece nenhum algoritmo em *tempo polinomial* para
+  encontrar uma atribuição satisfatória no pior caso.
 
   #v(1em)
 
@@ -1082,12 +1135,12 @@ e direita é no máximo 1.
 
 #align(horizon)[
   - $cal(N P)$-completo:
-    - Problema do Caixeiro Viajante na forma de decisão: "Existe um caminho de custo
-      menor ou igual a X?"
+    - Problema do Caixeiro-Viajante na forma de decisão: "Existe um ciclo
+      Hamiltoniano de custo menor ou igual a $X$?"
 
   - $cal(N P)$-difícil:
-    - Problema do Caixeiro Viajante na forma de otimização: "Qual é o caminho de custo
-      mínimo?"
+    - Problema do Caixeiro-Viajante na forma de otimização: "Qual é o ciclo
+      Hamiltoniano de custo mínimo?"
 ]
 
 == Parte Prática (C)
@@ -1114,8 +1167,9 @@ e direita é no máximo 1.
     - Escrever um algoritmo que determine o subconjunto de itens que maximiza o valor
       total na mochila sem exceder o peso total $W$.
 
-    - Escrever um algoritmo que dado um certo input de itens e capacidade, determine
-      se é possível colocar todos os itens na mochila.
+    - Escrever um algoritmo que, dados os itens, a capacidade $W$ e um valor-alvo
+      $V$, determine se existe um subconjunto de itens com peso total no máximo $W$
+      e valor total pelo menos $V$ (forma de decisão).
   ]
 ]
 
@@ -1140,8 +1194,9 @@ e direita é no máximo 1.
 == Notação Big-O
 
 #align(horizon)[
-  A notação Big-O ($O$) é usada para descrever o *pior caso do tempo de execução
-    de um algoritmo* em função do *tamanho de entrada $n$*.
+  A notação Big-O ($O$) descreve um *limite superior assintótico* para o uso de
+  recursos de um algoritmo (mais comumente seu *tempo de execução no pior caso*)
+  em função do *tamanho de entrada $n$*.
 ]
 
 == Passos para Determinar a Complexidade
@@ -1176,14 +1231,13 @@ e direita é no máximo 1.
 == Estruturas de Controle
 
 - *Estruturas Sequenciais*: complexidade constante $O(1)$
-- *Estruturas Condicionais*: complexidade constante $O(1)$
-- *_Loops_*: complexidade linear $O(n)$
-- *_Loop_ Aninhado*: complexidade quadrática $O(n^2)$
+- *Estruturas Condicionais*: complexidade constante $O(1)$ (mais o ramo executado)
+- *_Loop_ Simples* ($n$ iterações de custo $O(1)$): complexidade linear $O(n)$
+- *_Loop_ Aninhado* ($n times n$ iterações de custo $O(1)$): complexidade quadrática $O(n^2)$
 - *Recursão*:
-  - *Linear*: complexidade linear $O(n)$
-  - *Divisão e conquista*: tipicamente entre $O(log n)$ e $O(n log n)$ (depende do trabalho por nível)
-  - *Binária*: complexidade $O(n log n)$
-  - *Exponencial*: complexidade exponencial $O(2^n)$
+  - *Linear* ($T(n) = T(n-1) + O(1)$): complexidade linear $O(n)$
+  - *Divisão e conquista*: depende dos subproblemas e do trabalho por nível (ex.: $O(log n)$ na Busca Binária, $O(n log n)$ no _Merge Sort_)
+  - *Exponencial* (ex.: Fibonacci ingênuo): complexidade exponencial $O(2^n)$
 
 == Estruturas Sequenciais
 
@@ -1238,7 +1292,7 @@ e direita é no máximo 1.
             // operação de O(1)
         }
     }
-    // complexidade total: O(n^2)
+    // Complexidade total: O(n^2)
     ```
 
   #pagebreak()
@@ -1338,7 +1392,7 @@ e direita é no máximo 1.
   int busca_binaria(int arr[], int n, int x) {
       int inicio = 0, fim = n - 1;
       while (inicio <= fim) {
-          int meio = (inicio + fim) / 2;
+          int meio = inicio + (fim - inicio) / 2;
           if (arr[meio] == x) return meio;
           if (arr[meio] < x) inicio = meio + 1;
           else fim = meio - 1;
@@ -1372,8 +1426,6 @@ e direita é no máximo 1.
 ]
 
 == Parte Prática (C ou pseudocódigo)
-
-#pagebreak()
 
 #align(horizon)[
   - Implementar e determinar a complexidade de um algoritmo que conta o número de
@@ -1416,7 +1468,7 @@ e direita é no máximo 1.
     ```c
     bool is_palindrome(char str[]) {
         int start = 0;
-        // strings in C are null-terminated
+        // strings em C terminam com caractere nulo
         int end = strlen(str) - 1;
         while (start < end) {
             if (str[start] != str[end]) {
@@ -1431,8 +1483,8 @@ e direita é no máximo 1.
 
     #pagebreak()
 
-    Achando o maior elemento em um _array_
-    que o maior elemento vem antes do menor:
+    Encontrar a maior diferença entre dois elementos em um _array_, onde o maior
+    elemento vem depois do menor:
     // Complexidade total: O(n)
     #text(size: 11pt)[
       ```c
@@ -1482,7 +1534,7 @@ e direita é no máximo 1.
         for (int i = 0; i < n - 1; i++) {
             for (int j = i + 1; j < n; j++) {
                 if (arr[i] == arr[j]) {
-                    printf("Duplicate found: %d\n", arr[i]);
+                    printf("Duplicado encontrado: %d\n", arr[i]);
                 }
             }
         }
@@ -1513,7 +1565,7 @@ e direita é no máximo 1.
     #link(
       "https://en.wikipedia.org/wiki/Greatest_common_divisor",
     )[_greatest common divisor_]
-    (minimo múltiplo comum) de dois números:
+    (máximo divisor comum) de dois números:
     // Complexidade total: O(log(min(a, b)))
     ```c
     int gcd(int a, int b) {
@@ -1547,13 +1599,13 @@ e direita é no máximo 1.
 
     Achando o elemento majoritário (um elemento que aparece mais de $n/2$ vezes)
     usando o algoritmo de votação de
-    #link("https://en.wikipedia.org/wiki/Boyer%E2%80%93Moore_majority_vote_algorithm")[Boyer-Moore's].
+    #link("https://en.wikipedia.org/wiki/Boyer%E2%80%93Moore_majority_vote_algorithm")[Boyer-Moore].
     // Complexidade total: O(n)
     #text(size: 6pt)[
       ```c
       int find_majority_element(int arr[], int n) {
           int count = 0, candidate = -1;
-          // Find potential candidate
+          // Encontra um candidato potencial
           for (int i = 0; i < n; i++) {
               if (count == 0) {
                   candidate = arr[i];
@@ -1564,7 +1616,7 @@ e direita é no máximo 1.
                   count--;
               }
           }
-          // Verify if the candidate is the majority element
+          // Verifica se o candidato é o elemento majoritário
           count = 0;
           for (int i = 0; i < n; i++) {
               if (arr[i] == candidate) {
@@ -1574,7 +1626,7 @@ e direita é no máximo 1.
           if (count > n / 2) {
               return candidate;
           } else {
-              return -1;  // No majority element
+              return -1;  // Sem elemento majoritário
           }
       }
       ```
@@ -1665,8 +1717,8 @@ e direita é no máximo 1.
 
     #pagebreak()
 
-    Fundir duas _arrays_ ordeanadas:
-    // Complexidade total: O(N log N)
+    Fundir dois _arrays_ ordenados:
+    // Complexidade total: O(m + n) = O(N)
     #text(size: 8pt)[
       ```c
       void merge_sorted_arrays(int A[], int B[], int m, int n, int C[]) {
@@ -1700,7 +1752,7 @@ e direita é no máximo 1.
     #link("https://en.wikipedia.org/wiki/Fast_inverse_square_root")[maneira rápida de calcular a raiz quadrada inversa],
     $1 / sqrt(x)$, que ficou famoso por seu uso no jogo Quake III Arena por
     #link("https://en.wikipedia.org/wiki/John_Carmack")[John Carmack]. O método usa
-    uma aproximação inteligente e uma única iteração do of #link("https://en.wikipedia.org/wiki/Newton%27s_method")[método de Newton]
+    uma aproximação inteligente e uma única iteração do #link("https://en.wikipedia.org/wiki/Newton%27s_method")[método de Newton]
     para calcular a raiz quadrada inversa de um número.
 
     // Complexidade total: O(1)
@@ -1792,12 +1844,12 @@ e direita é no máximo 1.
     caption: [Busca Linear],
     text(size: 12pt)[
       #pseudocode-list(
-        title: smallcaps[dado uma lista $A$ de $n$ elementos com valores $A_0, dots A_(n-1)$, e valor-alvo $T$:],
+        title: smallcaps[dada uma lista $A$ de $n$ elementos com valores $A_0, dots A_(n-1)$, e valor-alvo $T$:],
       )[
-        + *for* $i$ *in* $A$:
-          + *if* $A_i = T$:
-            + *return* $i$
-        + *return* _null_
+        + *para* $i$ de $0$ até $n - 1$:
+          + *se* $A_i = T$:
+            + *retornar* $i$
+        + *retornar* _nulo_
       ]
     ],
   ) <linear-search>
@@ -1860,18 +1912,18 @@ e direita é no máximo 1.
     caption: [Busca Binária],
     text(size: 9pt)[
       #pseudocode-list(
-        title: smallcaps[dado uma lista _ordenada_ $A$ de $n$ elementos com valores $A_0, dots A_(n-1)$, e valor-alvo $T$:],
+        title: smallcaps[dada uma lista _ordenada_ $A$ de $n$ elementos com valores $A_0, dots A_(n-1)$, e valor-alvo $T$:],
       )[
         + $L := 0$; $R := n-1$.
-        + *while* $L <= R$:
+        + *enquanto* $L <= R$:
           + $m := floor((L+R) / 2)$
-          + *if* $A_m < T$:
+          + *se* $A_m < T$:
             + $L := m+1$
-          + *else if* $A_m > T$:
+          + *senão se* $A_m > T$:
             + $R := m-1$
-          + *else*:
-            + *return* $m$
-        + *return* _null_
+          + *senão*:
+            + *retornar* $m$
+        + *retornar* _nulo_
       ]
     ],
   ) <binary-search>
@@ -1921,7 +1973,7 @@ e direita é no máximo 1.
   #text(size: 14pt)[
     Em cada passo:
 
-    - Divide a _array_ em $k+1$ partições
+    - Divide o _array_ em $k+1$ partições
     - O espaço de busca é reduzido para $n / (k+1)$
     - As comparações aumentam de $1$ para $k$
 
@@ -1937,8 +1989,6 @@ e direita é no máximo 1.
 ]
 
 == Busca em Grafos
-
-#pagebreak()
 
 === Tipos de Busca em Grafos
 
@@ -1959,12 +2009,6 @@ e direita é no máximo 1.
 
 == Busca em Largura (BFS)
 
-#align(horizon)[
-  Busca em Largura (_Breadth-First Search_) é um algoritmo de busca em grafos que explora todos os vértices
-]
-
-#pagebreak()
-
 === Conceito
 
 #align(horizon)[
@@ -1979,7 +2023,7 @@ e direita é no máximo 1.
 #align(horizon)[
   - *Usa Fila (_Queue_)*
   - *Garante o Caminho Mais Curto em Grafos Não Ponderados*
-  - *Complexidade de Tempo*: $O(V + E)$, onde $V$ é o número de vértices e $E$ é o número de arestas.
+  - *Complexidade de Tempo*: $O(V + E)$ com listas de adjacência ($O(V^2)$ com matriz de adjacência), onde $V$ é o número de vértices e $E$ é o número de arestas.
 ]
 
 #pagebreak()
@@ -1993,21 +2037,21 @@ e direita é no máximo 1.
     caption: [Busca em Largura],
     text(size: 8pt)[
       #pseudocode-list(
-        title: smallcaps[dado um grafo $G$, um vértice raiz _root_, e valor-alvo $T$:],
+        title: smallcaps[dado um grafo $G$, um vértice raiz _raiz_, e valor-alvo $T$:],
       )[
-        + $Q := "queue"$
-        + _root_.explored $:= "true"$
-        + $Q$.enqueue(_root_)
-        + *while* $!Q$.empty():
-          + $v := Q$.dequeue()
-          + *if* $v = T$
-            + *return* $v$
-          + *for* todas as arestas de $v$ para $w$ *in* $G$.adjacentEdges(v):
-            + *if* $!w$.explored:
-              + $w$.explored $:= "true"$
-              + $w$.parent $:= v$
-              + $Q$.enqueue($w$)
-        + *return* _null_
+        + $Q := "fila"$
+        + _raiz_.explorado $:= "verdadeiro"$
+        + $Q$.enfileirar(_raiz_)
+        + *enquanto* $!Q$.vazia():
+          + $v := Q$.desenfileirar()
+          + *se* $v = T$
+            + *retornar* $v$
+          + *para* todas as arestas de $v$ para $w$ *em* $G$.arestasAdjacentes(v):
+            + *se* $!w$.explorado:
+              + $w$.explorado $:= "verdadeiro"$
+              + $w$.pai $:= v$
+              + $Q$.enfileirar($w$)
+        + *retornar* _nulo_
       ]
     ],
   ) <breadth-first-search>
@@ -2043,6 +2087,9 @@ e direita é no máximo 1.
     }
     ```
   ]
+  #text(size: 10pt)[
+    Nota: usando matriz de adjacência o tempo é $O(V^2)$; com lista de adjacência é $O(V + E)$.
+  ]
 ]
 
 #pagebreak()
@@ -2058,14 +2105,14 @@ e direita é no máximo 1.
         node [shape=circle, style=filled, color=lightgrey];
 
         // Definição dos nós e suas labels
-        A [label="1"];
-        B [label="2"];
-        C [label="3"];
-        D [label="4"];
-        E [label="5"];
-        F [label="6"];
-        G [label="7"];
-        H [label="8"];
+        A [label="A\n(1)"];
+        B [label="B\n(2)"];
+        C [label="C\n(3)"];
+        D [label="D\n(4)"];
+        E [label="E\n(5)"];
+        F [label="F\n(6)"];
+        G [label="G\n(7)"];
+        H [label="H\n(8)"];
 
         // Definição das arestas
         A -> {B; C};
@@ -2074,19 +2121,13 @@ e direita é no máximo 1.
         E -> H;
       }
       ```,
-      width: 35%,
+      width: 37%,
     ),
-    caption: "Ilustração da BFS em um digrafo com os vértices numerados pela ordem de visitação",
+    caption: "Ilustração da BFS em um dígrafo com os vértices numerados pela ordem de visitação",
   )
 ]
 
 == Busca em Profundidade (DFS)
-
-#align(horizon)[
-  Busca em Profundidade (_Depth-First Search_) é um algoritmo de busca em grafos que explora todos os vértices
-]
-
-#pagebreak()
 
 === Conceito
 
@@ -2101,7 +2142,7 @@ e direita é no máximo 1.
 #align(horizon)[
   - *Usa Pilha (_Stack_)* (pode ser implementada recursivamente)
   - *Não Garante o Caminho Mais Curto*
-  - *Complexidade de Tempo*: $O(V + E)$
+  - *Complexidade de Tempo*: $O(V + E)$ com listas de adjacência ($O(V^2)$ com matriz de adjacência)
 ]
 
 #pagebreak()
@@ -2117,15 +2158,15 @@ e direita é no máximo 1.
       #pseudocode-list(
         title: smallcaps[dado um grafo $G$, um vértice $v$, e valor-alvo $T$:],
       )[
-        + $v$.discovered $:= "true"$
-        + *if* $v = T$
-          + *return* $v$
-        + *for* todas as arestas de $v$ para $w$ *in* $G$.adjacentEdges(v):
-          + *if* $!w$.discovered:
-            + $r := "DFS"(G, w)$
-            + *if* $r \neq "null"$:
-              + *return* $r$
-        + *return* _null_
+        + $v$.descoberto $:= "verdadeiro"$
+        + *se* $v = T$
+          + *retornar* $v$
+        + *para* todas as arestas de $v$ para $w$ *em* $G$.arestasAdjacentes(v):
+          + *se* $!w$.descoberto:
+            + $r := "DFS"(G, w, T)$
+            + *se* $r != "nulo"$:
+              + *retornar* $r$
+        + *retornar* _nulo_
       ]
     ],
   ) <depth-first-search>
@@ -2154,6 +2195,9 @@ e direita é no máximo 1.
     }
     ```
   ]
+  #text(size: 10pt)[
+    Nota: usando matriz de adjacência o tempo é $O(V^2)$; com lista de adjacência é $O(V + E)$.
+  ]
 ]
 
 #pagebreak()
@@ -2169,14 +2213,14 @@ e direita é no máximo 1.
         node [shape=circle, style=filled, color=lightgrey];
 
         // Definição dos nós e suas labels
-        A [label="1"];
-        B [label="2"];
-        C [label="6"];
-        D [label="3"];
-        E [label="4"];
-        F [label="7"];
-        G [label="8"];
-        H [label="5"];
+        A [label="A\n(1)"];
+        B [label="B\n(2)"];
+        C [label="C\n(6)"];
+        D [label="D\n(3)"];
+        E [label="E\n(4)"];
+        F [label="F\n(7)"];
+        G [label="G\n(8)"];
+        H [label="H\n(5)"];
 
         // Definição das arestas
         A -> {B; C};
@@ -2185,9 +2229,9 @@ e direita é no máximo 1.
         E -> H;
       }
       ```,
-      width: 35%,
+      width: 37%,
     ),
-    caption: "Ilustração da DFS em um digrafo com os vértices numerados pela ordem de visitação",
+    caption: "Ilustração da DFS em um dígrafo com os vértices numerados pela ordem de visitação",
   )
 ]
 
@@ -2196,19 +2240,21 @@ e direita é no máximo 1.
 #align(horizon)[
   #text(size: 12pt)[
     #table(
-      columns: 2,
+      columns: 3,
       align: left + horizon,
-      table.header(
-        [*Característica*], [*BFS*],
-        [*DFS*],
-      ),
-      [*Estrutura de Dados*], [Fila (_Queue_)],
-      [Pilha (_Stack_)], [*Uso de Memória*],
-      [Maior (guarda todos os vizinhos)], [Menor (apenas caminho atual)],
-      [*Caminho Mais Curto*], [Sim (em grafos não ponderados)],
-      [Não necessariamente], [*Completo*],
-      [Sim], [Sim],
-      [*Aplicações*], [Caminho mais curto, nível dos nós],
+      table.header([*Característica*], [*BFS*], [*DFS*]),
+      [*Estrutura de Dados*], [Fila (_Queue_)], [Pilha (_Stack_)],
+      [*Uso de Memória*],
+      [$O(V)$ no pior caso (largura da fronteira)],
+      [$O(V)$ no pior caso (profundidade do caminho atual)],
+
+      [*Caminho Mais Curto*],
+      [Sim (em grafos não ponderados)],
+      [Não necessariamente],
+
+      [*Completo*], [Sim], [Sim],
+      [*Aplicações*],
+      [Caminho mais curto, nível dos nós],
       [Detecção de ciclos, ordenação topológica],
     )
   ]
@@ -2244,7 +2290,7 @@ e direita é no máximo 1.
   #text(size: 14pt)[
     Os algoritmos de ordenação podem ser classificados com base em vários fatores:
 
-    - *Baseados em comparação vs. Não-comparação*: Se os elementos são comparados
+    - *Baseados em comparação vs. Não comparação*: Se os elementos são comparados
       para determinar sua ordem.
     - *Estável vs. Instável*: Se elementos equivalentes mantêm sua ordem relativa
       original.
@@ -2273,7 +2319,6 @@ e direita é no máximo 1.
   - *_Heap Sort_*
   - *_Counting Sort_*
   - *_Radix Sort_*
-  - *_Bucket Sort_*
 ]
 
 == _Bubble Sort_
@@ -2310,10 +2355,14 @@ e direita é no máximo 1.
     caption: [_Bubble Sort_],
     text(size: 12pt)[
       #pseudocode-list(title: smallcaps[Dado um _array_ $A$ de $n$ elementos:])[
-        + *para* $i$ de $0$ até $n - 1$:
-          + *para* $j$ de $0$ até $n - i - 1$:
+        + *para* $i$ de $0$ até $n - 2$:
+          + $"trocou" := "falso"$
+          + *para* $j$ de $0$ até $n - i - 2$:
             + *se* $A[j] > A[j + 1]$:
               + troque $A[j]$ e $A[j + 1]$
+              + $"trocou" := "verdadeiro"$
+          + *se* *não* $"trocou"$:
+            + *interromper*
       ]
     ],
   ) <bubble-sort>
@@ -2324,10 +2373,11 @@ e direita é no máximo 1.
 === Exemplo em C
 
 #align(horizon)[
-  #text(size: 13pt)[
+  #text(size: 11pt)[
     ```c
     void bubble_sort(int arr[], int n) {
         for (int i = 0; i < n - 1; i++) {
+            bool swapped = false;
             // Os últimos i elementos já estão
             // na posição correta
             for (int j = 0; j < n - i - 1; j++) {
@@ -2336,8 +2386,10 @@ e direita é no máximo 1.
                     int temp = arr[j];
                     arr[j] = arr[j + 1];
                     arr[j + 1] = temp;
+                    swapped = true;
                 }
             }
+            if (!swapped) break;
         }
     }
     ```
@@ -2383,6 +2435,8 @@ e direita é no máximo 1.
   7. Repita até que o _array_ esteja ordenado.
 ]
 
+#pagebreak()
+
 === Pseudocódigo
 
 #align(horizon)[
@@ -2392,11 +2446,11 @@ e direita é no máximo 1.
     caption: [_Selection Sort_],
     text(size: 12pt)[
       #pseudocode-list(title: smallcaps[Dado um _array_ $A$ de $n$ elementos:])[
-        + *para* $i$ de $0$ até $n - 1$:
+        + *para* $i$ de $0$ até $n - 2$:
           + $"minIdx" := i$
-          + *para* $j$ de $i + 1$ até $n$:
+          + *para* $j$ de $i + 1$ até $n - 1$:
             + *se* $A[j] < A["minIdx"]$:
-              + minIdx := $j$
+              + $"minIdx" := j$
           + troque $A[i]$ e $A["minIdx"]$
       ]
     ],
@@ -2418,7 +2472,7 @@ e direita é no máximo 1.
                     min_idx = j;
             }
             // Troca o menor elemento encontrado com
-            // o primeiro elemento
+            // o primeiro elemento não ordenado
             int temp = arr[min_idx];
             arr[min_idx] = arr[i];
             arr[i] = temp;
@@ -2514,6 +2568,8 @@ e direita é no máximo 1.
   ]
 ]
 
+#pagebreak()
+
 === Análise de Complexidade
 
 #align(horizon)[
@@ -2559,7 +2615,7 @@ e direita é no máximo 1.
         title: smallcaps[Função merge_sort(_array_ A, left, right):],
       )[
         + *se* $"left" < "right"$:
-          + $"mid" := ("left" + "right") / 2$
+          + $"mid" := floor(("left" + "right") / 2)$
           + $"merge_sort"(A, "left", "mid")$
           + $"merge_sort"(A, "mid" + 1, "right")$
           + $"merge"(A, "left", "mid", "right")$
@@ -2573,10 +2629,10 @@ e direita é no máximo 1.
 === Função `merge`
 
 #align(horizon)[
-  A função `merge` combina duas _subarrays_ ordenadas em um _array_ ordenado.
+  A função `merge` combina dois _subarrays_ ordenados em um _array_ ordenado.
 
-  - _Subarray_ esquerda: $A["left".."mid"]$
-  - _Subarray_ direita: $A["mid"+1.."right"]$
+  - _Subarray_ esquerdo: $A["left".."mid"]$
+  - _Subarray_ direito: $A["mid"+1.."right"]$
 ]
 
 #pagebreak()
@@ -2683,9 +2739,9 @@ e direita é no máximo 1.
         title: smallcaps[Função quick_sort(_array_ A, low, high):],
       )[
         + *se* $"low" < "high"$:
-          + $pi := "partition"(A, "low", "high")$
-          + $"quick_sort"(A, "low", pi - 1)$
-          + $"quick_sort"(A, pi + 1, "high")$
+          + $"pi" := "partition"(A, "low", "high")$
+          + $"quick_sort"(A, "low", "pi" - 1)$
+          + $"quick_sort"(A, "pi" + 1, "high")$
       ]
     ],
   ) <quick-sort>
@@ -2765,7 +2821,7 @@ e direita é no máximo 1.
     - Caso Médio: $O(n log n)$
     - Pior Caso: $O(n^2)$
       (quando o menor ou maior elemento é sempre escolhido como pivô)
-  - *Complexidade de Espaço*: $O(log n)$ (devido às chamadas recursivas)
+  - *Complexidade de Espaço*: $O(log n)$ médio, $O(n)$ pior caso (pilha de recursão)
   - *Estabilidade*: Instável
 ]
 
@@ -2787,8 +2843,8 @@ e direita é no máximo 1.
   1. Construa um `max heap` a partir dos dados de entrada.
   2. Troque a raiz (valor máximo) do _heap_ com o último elemento.
   3. Reduza o tamanho do _heap_ em um.
-  4. `heapify` o elemento raiz para obter novamente o maior elemento na raiz.
-  5. Repita os passos 2 a 4 até que o tamanho do _heap_ seja maior que 1.
+  4. Aplique `heapify` ao elemento raiz para obter novamente o maior elemento na raiz.
+  5. Repita os passos 2 a 4 enquanto o tamanho do _heap_ for maior que 1.
 ]
 
 #pagebreak()
@@ -2802,11 +2858,11 @@ e direita é no máximo 1.
     caption: [_Heap Sort_],
     text(size: 12pt)[
       #pseudocode-list(title: smallcaps[Função heap_sort(_array_ A, n):])[
-        + *para* $i$ de $n / 2 - 1$ até $0$:
-          + heapify(A, n, i)
-        + *para* $i$ de $n - 1$ até $0$:
+        + *para* $i$ de $floor(n / 2) - 1$ decrescendo até $0$:
+          + $"heapify"(A, n, i)$
+        + *para* $i$ de $n - 1$ decrescendo até $1$:
           + troque $A[0]$ e $A[i]$
-          + heapify(A, i, 0)
+          + $"heapify"(A, i, 0)$
       ]
     ],
   ) <heap-sort>
@@ -2848,7 +2904,7 @@ e direita é no máximo 1.
             int swap = arr[i];
             arr[i] = arr[largest];
             arr[largest] = swap;
-            // Recursivamente heapify a subárvore afetada
+            // Aplica heapify recursivamente na subárvore afetada
             heapify(arr, n, largest);
         }
     }
@@ -2867,7 +2923,7 @@ e direita é no máximo 1.
             heapify(arr, n, i);
 
         // Um a um extrai um elemento do heap
-        for (int i = n - 1; i >= 0; i--) {
+        for (int i = n - 1; i > 0; i--) {
             // Move a raiz atual para o fim
             int temp = arr[0];
             arr[0] = arr[i];
@@ -2890,7 +2946,7 @@ e direita é no máximo 1.
     - Melhor Caso: $O(n log n)$
     - Caso Médio: $O(n log n)$
     - Pior Caso: $O(n log n)$
-  - *Complexidade de Espaço*: $O(1)$
+  - *Complexidade de Espaço*: $O(1)$ iterativo ($O(log n)$ na pilha com `heapify` recursivo)
   - *Estabilidade*: Instável
 ]
 
@@ -2932,11 +2988,11 @@ e direita é no máximo 1.
         + $max := "find_max"(A)$
         + inicialize o _array_ de contagem $C[0..max]$
         + *para* cada elemento em $A$:
-          + $C["element"] := C["element"] + 1$
+          + $C["elemento"] := C["elemento"] + 1$
         + *para* $i$ de $1$ até $max$:
           + $C[i] := C[i] + C[i - 1]$
-        + *para* $i$ de $n - 1$ até $0$:
-          + $"output"[C[A[i]] - 1] := A[i]$
+        + *para* $i$ de $n - 1$ decrescendo até $0$:
+          + $"saída"[C[A[i]] - 1] := A[i]$
           + $C[A[i]] := C[A[i]] - 1$
         + copie o _array_ de saída para $A$
       ]
@@ -2988,10 +3044,10 @@ e direita é no máximo 1.
 === Análise de Complexidade
 
 #align(horizon)[
-  - *Complexidade de Tempo*: $O(n + k)$ onde $k$ é o intervalo dos dados de entrada.
+  - *Complexidade de Tempo*: $O(n + k)$ onde $k$ é o intervalo dos valores de entrada ($max + 1$ para inteiros não negativos).
   - *Complexidade de Espaço*: $O(n + k)$
   - *Estabilidade*: Estável
-  - *Limitação*: Funciona apenas com inteiros e quando $k$ não é significativamente maior que $n$.
+  - *Limitação*: A implementação mostrada assume inteiros não negativos (negativos exigem deslocamento) e funciona melhor quando $k$ não é significativamente maior que $n$.
 ]
 
 == _Radix Sort_
@@ -3106,13 +3162,13 @@ e direita é no máximo 1.
     - $b$: Base do sistema numérico (10 para decimal)
   - *Complexidade de Espaço*: $O(n + b)$
   - *Estabilidade*: Estável
-  - *Limitação*: Funciona melhor quando $d$ não é significativamente grande.
+  - *Limitação*: A implementação mostrada assume inteiros não negativos e funciona melhor quando $d$ não é significativamente grande.
 ]
 
-== Comparação - Algos de Ordenação
+== Comparação de Algoritmos de Ordenação
 
 #align(horizon)[
-  #text(size: 9pt)[
+  #text(size: 8.5pt)[
     #table(
       columns: 7,
       align: left + horizon,
@@ -3162,7 +3218,7 @@ e direita é no máximo 1.
       [$O(n log n)$],
       [$O(n log n)$],
       [$O(n^2)$],
-      [$O(log n)$],
+      [$O(log n)$ / $O(n)$],
       [Não],
       [Partição],
 
@@ -3170,7 +3226,7 @@ e direita é no máximo 1.
       [$O(n log n)$],
       [$O(n log n)$],
       [$O(n log n)$],
-      [$O(1)$],
+      [$O(1)$ / $O(log n)$],
       [Não],
       [Seleção],
 
@@ -3183,13 +3239,16 @@ e direita é no máximo 1.
       [Contagem],
 
       [*_Radix Sort_*],
-      [$O(n k)$],
-      [$O(n k)$],
-      [$O(n k)$],
-      [$O(n + k)$],
+      [$O(d(n + b))$],
+      [$O(d(n + b))$],
+      [$O(d(n + b))$],
+      [$O(n + b)$],
       [Sim],
       [Dígito],
     )
+  ]
+  #text(size: 9pt)[
+    Espaço _Quick Sort_: $O(log n)$ médio, $O(n)$ pior caso. _Heap Sort_: $O(1)$ iterativo, $O(log n)$ recursivo. _Counting Sort_: $k$ = intervalo. _Radix Sort_: $d$ = dígitos, $b$ = base.
   ]
 ]
 
@@ -3199,8 +3258,8 @@ e direita é no máximo 1.
   - *Tarefa*: Implemente um algoritmo de ordenação de sua escolha
     e analise sua complexidade de tempo e espaço.
   - *Tarefa*: Modifique o algoritmo _Quick Sort_ para usar um pivô aleatório
-    para melhorar o desempenho em arrays já ordenados.
-  - *Tarefa*: Implemente uma versão estável da _Selection Sort_.
+    para melhorar o desempenho em _arrays_ já ordenados.
+  - *Tarefa*: Implemente uma versão estável do _Selection Sort_.
 ]
 
 = Recursão
@@ -3260,7 +3319,7 @@ e direita é no máximo 1.
 
   #pagebreak()
 
-  - *Bonus: Implementação em Haskell*:
+  - *Bônus: Implementação em Haskell*:
 
     ```haskell
     fatorial :: Int -> Int
@@ -3276,23 +3335,20 @@ e direita é no máximo 1.
     raw-render(
       ```dot
       digraph Fatorial {
+        rankdir=LR;
         n4 [label="f(4)"];
         n3 [label="f(3)"];
-        n2_1 [label="f(2)"];
-        n2_2 [label="f(2)"];
-        n1_1 [label="f(1)"];
-        n1_2 [label="f(1)"];
-        n1_3 [label="f(1)"];
-        n0_1 [label="f(0)"];
-        n0_2 [label="f(0)"];
+        n2 [label="f(2)"];
+        n1 [label="f(1)"];
+        n0 [label="f(0) = 1"];
 
-        n4 -> {n3, n2_1};
-        n3 -> {n2_2, n1_3};
-        n2_1 -> {n1_1, n0_1};
-        n2_2 -> {n1_2, n0_2};
+        n4 -> n3 [label="4 *"];
+        n3 -> n2 [label="3 *"];
+        n2 -> n1 [label="2 *"];
+        n1 -> n0 [label="1 *"];
       }
       ```,
-      width: 70%,
+      width: 90%,
     ),
     caption: "Árvore de Recursão para fatorial(4)",
   )
@@ -3384,11 +3440,11 @@ e direita é no máximo 1.
     Em algumas recursões, como no cálculo ingênuo de Fibonacci,
     muitos cálculos são repetidos.
 
-  - *Otimização*: Técnicas como *_memoization_* ou
+  - *Otimização*: Técnicas como *memoização* (_memoization_) ou
     transformar a recursão em iteração podem melhorar a eficiência.
 ]
 
-== _Memoization_
+== Memoização (_Memoization_)
 
 #align(horizon)[
   Armazena os resultados de subproblemas já resolvidos para evitar cálculos repetidos.
@@ -3513,12 +3569,12 @@ e direita é no máximo 1.
     caption: [Exemplo de Recursão],
     text(size: 12pt)[
       #pseudocode-list(
-        title: smallcaps[Procedimento $p$(entrada $x$ de tamanho$n$)],
+        title: smallcaps[Procedimento $p$(entrada $x$ de tamanho $n$)],
       )[
-        + *if* $n < "alguma constante" k$:
+        + *se* $n < "alguma constante" k$:
           + resolver $x$ diretamente, sem recursão
-        + *else*:
-          + criar a subproblemas de $x$, cada um com tamanho $n/b$
+        + *senão*:
+          + criar $a$ subproblemas de $x$, cada um com tamanho $n/b$
           + chamar o procedimento $p$ recursivamente em cada subproblema
           + combinar os resultados dos subproblemas
       ]
@@ -3529,9 +3585,9 @@ e direita é no máximo 1.
 
   - A árvore de chamadas tem um nó para cada chamada recursiva.
   - Os nós-folha são os casos base da recursão:
-    subproblemas de tamanho menor que $k$ que não se resolve recursivamente.
+    subproblemas de tamanho menor que $k$ que não se resolvem recursivamente.
   - Cada nó realiza uma quantidade de trabalho que corresponde ao tamanho do
-    subproblema $m$ dada por $p(m)$.
+    subproblema $m$ dada por $f(m)$.
   - A quantidade total de trabalho realizado pelo algoritmo completo é
     a soma do trabalho realizado por todos os nós na árvore.
 
@@ -3551,29 +3607,29 @@ e direita é no máximo 1.
   A complexidade de algoritmos de divisão e conquista pode ser
   expressa pela *recorrência Mestre*:
 
-  $ T(n) = a T(n / b) + f(n) $
+  $ T(n) = a T(n / b) + f(n) quad (a >= 1, b > 1) $
 
   #pagebreak()
 
   Onde:
 
-  - $T(n)$: Tempo de execução do algoritmo em uma entrada $n$.
-  - $a$: Número de subproblemas.
-  - $b$: Fator pelo qual o tamanho do problema é dividido.
-  - $f(n)$: Custo de dividir e combinar os subproblemas.
+  - $T(n)$: Tempo de execução do algoritmo em uma entrada de tamanho $n$.
+  - $a >= 1$: Número de subproblemas.
+  - $b > 1$: Fator pelo qual o tamanho do problema é dividido.
+  - $f(n)$: Custo de dividir e combinar os subproblemas (assintoticamente positiva).
 
   #pagebreak()
 
   A solução dessa recorrência depende da relação entre $f(n)$ e $n^(log_b a)$.
 
   - *Caso 1*: Se $f(n) = O(n^(log_b a - epsilon))$ para alguma constante $epsilon > 0$,
-    então $T(n) = O(n^(log_b a))$.
+    então $T(n) = Theta(n^(log_b a))$.
 
-  - *Caso 2*: Se $f(n) = O(n^(log_b a))$, então $T(n) = O(n^(log_b a) log n)$.
+  - *Caso 2*: Se $f(n) = Theta(n^(log_b a))$, então $T(n) = Theta(n^(log_b a) log n)$.
 
-  - *Caso 3*: Se $f(n) = O(n^(log_b a + epsilon))$ para alguma constante $epsilon > 0$
-    e se $a f(n/b) <= c f(n)$ para alguma constante $c < 1$,
-    então $T(n) = O(f(n))$.
+  - *Caso 3*: Se $f(n) = Omega(n^(log_b a + epsilon))$ para alguma constante $epsilon > 0$
+    e se $a f(n/b) <= c f(n)$ para alguma constante $c < 1$ e todo $n$ suficientemente grande,
+    então $T(n) = Theta(f(n))$.
 ]
 
 == Exemplo: _Merge Sort_
@@ -3582,15 +3638,15 @@ e direita é no máximo 1.
   #text(size: 14pt)[
     - *_Merge Sort_* divide o problema em 2 subproblemas de tamanho $n/2$:
 
-    $ T(n) = 2 T(n / 2) + O(n) $
+    $ T(n) = 2 T(n / 2) + Theta(n) $
 
-    - Aqui, $a = 2$, $b = 2$, $f(n) = O(n)$.
+    - Aqui, $a = 2$, $b = 2$, $f(n) = Theta(n)$.
 
     - Calculamos $n^(log_b a) = n^(log_2 2) = n^1$.
 
-    - Como $f(n) = O(n^(log_b a))$, estamos no *Caso 2* do Teorema Mestre.
+    - Como $f(n) = Theta(n^(log_b a))$, estamos no *Caso 2* do Teorema Mestre.
 
-    - Portanto, $T(n) = O(n log n)$.
+    - Portanto, $T(n) = Theta(n log n)$.
   ]
 ]
 
@@ -3646,204 +3702,6 @@ e direita é no máximo 1.
   - *Dica*: Utilize a propriedade que $x^n = (x^(n/2))^2$ para $n$ par.
 ]
 
-= Algoritmos Gulosos
-
-==
-
-#align(horizon + center)[
-  #image(
-    "images/greedy_algo_meme.jpeg",
-    width: 95%,
-  )
-]
-
-== Introdução
-
-#align(horizon)[
-  *Algoritmos Gulosos* são uma abordagem para resolver problemas de otimização
-  que segue a estratégia de fazer a melhor escolha local em cada etapa,
-  com a esperança de encontrar uma solução global ótima.
-
-  A ideia é construir uma solução peça por peça,
-  sempre escolhendo a opção que parece ser a melhor no momento.
-]
-
-== Características dos Algoritmos Gulosos
-
-#align(horizon)[
-  - *Escolha Gulosa (_Greedy Choice_)*: Em cada passo, escolhe a opção que parece ser a melhor no momento.
-  - *Subestrutura Ótima*: Uma solução ótima para o problema contém soluções ótimas para subproblemas.
-  - *Não-Reversão*: Decisões tomadas não são revistas posteriormente.
-]
-
-== Quando Usar Algoritmos Gulosos
-
-#align(horizon)[
-  - Quando o problema exibe a *propriedade gulosa*, ou seja, uma solução ótima pode ser alcançada fazendo escolhas locais ótimas.
-  - Quando o problema tem a *propriedade de subestrutura ótima*, permitindo que soluções ótimas sejam construídas a partir de subsoluções ótimas.
-]
-
-== Exemplo: _Fractional Knapsack_
-
-#align(horizon)[
-  - *Problema:* Dado um conjunto de itens, cada um com um peso e um valor, determine a fração de cada item a ser incluída em uma mochila com capacidade limitada de peso, de modo a maximizar o valor total.
-  - *Nota:* Itens podem ser divididos (diferente do _0-1 Knapsack_).
-]
-
-#pagebreak()
-
-=== Abordagem Gulosa
-
-#align(horizon)[
-  1. Calcular o valor por unidade de peso para cada item $(v_i / w_i)$.
-  2. Ordenar os itens em ordem decrescente de valor por unidade de peso.
-  3. Incluir o máximo possível do item com o maior valor por unidade de peso.
-  4. Se a capacidade permitir, passar para o próximo item na ordem e repetir o passo 3.
-]
-
-#pagebreak()
-
-=== Pseudocódigo
-
-#align(horizon)[
-  #figure(
-    kind: "algorithm",
-    supplement: [Algoritmo],
-    caption: [_Fractional Knapsack_ Guloso],
-    text(size: 8pt)[
-      #pseudocode-list(
-        title: smallcaps[Função fractional_knapsack(capacidade, itens):],
-      )[
-        + *para* cada item em itens:
-          + calcular $"valor_por_peso" := "valor" / "peso"$
-        + ordenar itens em ordem decrescente de $"valor_por_peso"$
-        + $"valor_total" := 0$
-        + *para* cada item em itens ordenados:
-          + *se* $"capacidade" > 0$:
-            + $"quantidade" := \min("peso_item", "capacidade")$
-            + $"valor_total" := "valor_total" + "quantidade" times "valor_por_peso"$
-            + $"capacidade" := "capacidade" - "quantidade"$
-          + *senão*:
-            + *quebrar* o _loop_
-        + *retornar* $"valor_total"$
-      ]
-    ],
-  ) <fractional-knapsack>
-]
-
-#pagebreak()
-
-=== Exemplo em C
-
-#align(horizon)[
-  #text(size: 6.8pt)[
-    ```c
-    typedef struct {
-        double value;
-        double weight;
-    } Item;
-
-    int compare(const void *a, const void *b) {
-        Item *itemA = (Item *)a;
-        Item *itemB = (Item *)b;
-        double ratioA = itemA->value / itemA->weight;
-        double ratioB = itemB->value / itemB->weight;
-        return ratioB - ratioA;
-    }
-
-    double fractional_knapsack(Item items[], int n, double capacity) {
-        quick_sort(items, n, sizeof(Item), compare);
-        double total_value = 0.0;
-        double remaining_capacity = capacity;
-
-        for (int i = 0; i < n && remaining_capacity > 0; i++) {
-            double amount = fmin(items[i].weight, remaining_capacity);
-            total_value += amount * (items[i].value / items[i].weight);
-            remaining_capacity -= amount;
-        }
-
-        return total_value;
-    }
-    ```
-  ]
-]
-
-#pagebreak()
-
-=== Análise de Complexidade
-
-#align(horizon)[
-  - *Tempo de Ordenação:* $O(n log n)$ devido ao _quicksort_.
-  - *Tempo Total:* $O(n log n)$
-  - *Espaço Auxiliar:* $O(1)$ (se a ordenação for _in-place_)
-]
-
-== Características Importantes dos Algoritmos Gulosos
-
-#align(horizon)[
-  - *Simples e Intuitivos:* Fácil de implementar e entender.
-  - *Eficiência:* Muitas vezes têm uma complexidade de tempo menor que algoritmos como programação dinâmica.
-  - *Limitações:* Nem sempre fornecem a solução ótima global; dependem das propriedades do problema.
-]
-
-== Problemas Comuns Resolvidos com Algoritmos Gulosos
-
-#align(horizon)[
-  - Problema de Seleção de Atividades
-  - Problema de Codificação de Huffman
-  - Problema do Troco com Moedas
-  - Caminho de Custo Mínimo em Grafos (Dijkstra)
-  - Problema do Caixeiro Viajante (Heurísticas)
-]
-
-#pagebreak()
-
-== Quando Algoritmos Gulosos Não Funcionam
-
-#align(horizon)[
-  - *Problema do _0-1 Knapsack_*:
-    Não é possível dividir itens; a abordagem gulosa não garante a solução ótima.
-  - *Problema do Caixeiro Viajante:*
-    Escolher a próxima cidade mais próxima não leva à rota ótima global.
-]
-
-== Comparação com Programação Dinâmica
-
-#align(horizon)[
-  #text(size: 13pt)[
-    - *Programação Dinâmica:*
-      - Resolve subproblemas menores e armazena seus resultados para evitar recomputação.
-      - Pode garantir a solução ótima global quando a recorrência modela corretamente as restrições.
-      - Pode ser mais complexo e consumir mais tempo e espaço.
-    - *Algoritmos Gulosos:*
-      - Fazem a melhor escolha local sem considerar subproblemas.
-      - Podem não garantir a solução ótima global.
-      - Mais eficientes em termos de tempo e espaço.
-  ]
-]
-
-#pagebreak()
-
-== Conclusão
-
-#align(horizon)[
-  - *Vantagens:*
-    - Simplicidade e eficiência.
-    - Adequado para problemas com propriedades gulosas e subestrutura ótima.
-  - *Desvantagens:*
-    - Não aplicável a todos os problemas.
-    - Pode não encontrar a solução ótima global.
-  - *Importante:*
-    - Analisar cuidadosamente o problema para determinar se uma abordagem gulosa é adequada.
-]
-
-== Seção Prática
-
-#align(horizon)[
-  - *Tarefa:* Resolva o Problema do _0-1 Knapsack_ usando uma abordagem gulosa e compare com a solução ótima.
-  - *Tarefa:* Identifique um problema que não possa ser resolvido de forma ótima com algoritmos gulosos e explique por quê.
-]
-
 = Programação Dinâmica
 
 ==
@@ -3871,13 +3729,13 @@ e direita é no máximo 1.
 #align(horizon)[
   - *Subestrutura Ótima:* A solução ótima do problema pode ser construída a partir das soluções ótimas de seus subproblemas.
   - *Sobreposição de Subproblemas:* Os subproblemas se repetem várias vezes; portanto, é eficiente armazenar seus resultados.
-  - *Memorização:* Armazenamento de resultados de subproblemas já resolvidos.
+  - *Memoização:* Armazenamento de resultados de subproblemas já resolvidos.
 ]
 
 == Abordagens de Implementação
 
 #align(horizon)[
-  - *Top-Down com Memorização:*
+  - *Top-Down com Memoização:*
     - Implementação recursiva.
     - Armazena os resultados de subproblemas em uma estrutura de dados (como uma tabela ou dicionário).
   - *Bottom-Up (Iterativa):*
@@ -3914,12 +3772,12 @@ e direita é no máximo 1.
 
 #pagebreak()
 
-=== Implementação com Memorização (Top-Down)
+=== Implementação com Memoização (Top-Down)
 
 #align(horizon)[
   #text(size: 11pt)[
     ```c
-    int fib_memo[int_MAX]; // Inicialize com -1
+    int fib_memo[MAX]; // Inicialize com -1
 
     int fibonacci(int n) {
         if (fib_memo[n] != -1)
@@ -3941,9 +3799,10 @@ e direita é no máximo 1.
 === Implementação Iterativa (Bottom-Up)
 
 #align(horizon)[
-  #text(size: 14pt)[
+  #text(size: 13pt)[
     ```c
     int fibonacci(int n) {
+        if (n <= 1) return n;
         int fib[n + 1];
         fib[0] = 0;
         fib[1] = 1;
@@ -3965,16 +3824,16 @@ e direita é no máximo 1.
 #align(horizon)[
   #text(size: 11pt)[
     ```c
-      int fibonacci(int n) {
+    int fibonacci(int n) {
         int a = 0, b = 1, c;
         if (n == 0)
             return a;
         for (int i = 2; i <= n; i++) {
-          c = a + b;
-          a = b;
-          b = c;
-      }
-      return b;
+            c = a + b;
+            a = b;
+            b = c;
+        }
+        return b;
     }
     ```
     - *Complexidade de Tempo:* $O(n)$
@@ -3986,23 +3845,28 @@ e direita é no máximo 1.
 == Exemplo: 0-1 _Knapsack_
 
 #align(horizon)[
-  - *Problema:* Dado um conjunto de itens, cada um com um peso e um valor, determinar o número de cada item a ser incluído em uma coleção de modo que o peso total seja menor ou igual a uma capacidade dada e o valor total seja o máximo possível.
+  - *Problema:* Dado um conjunto de itens, cada um com um peso e um valor, determinar se cada item deve ser incluído em uma coleção de modo que o peso total seja menor ou igual a uma capacidade dada e o valor total seja o máximo possível.
   - *Restrições:*
     - Cada item pode ser incluído no máximo uma vez.
     - Itens não podem ser fracionados.
 ]
+
 #pagebreak()
 
 === Abordagem com Programação Dinâmica
 
 #align(horizon)[
-  - *Definição da Função:*
-    $K(n, W)$ é o valor máximo que pode ser obtido considerando os primeiros $n$ itens e capacidade máxima $W$.
-  - *Recorrência:*
-    - Se $w_n > W$ (peso do item $n$ é maior que a capacidade atual):
-      $K(n, W) = K(n - 1, W)$
-    - Senão:
-      $K(n, W) = max(K(n - 1, W), v_n + K(n - 1, W - w_n))$
+  #text(size: 14pt)[
+    - *Definição da Função:*
+      - $K(i, w)$ é o valor máximo que pode ser obtido considerando os primeiros $i$ itens e capacidade máxima $w$.
+    - *Casos Base:*
+      - $K(0, w) = 0$ e $K(i, 0) = 0$
+    - *Recorrência* (para $i >= 1$):
+      - Se $w_i > w$ (peso do item $i$ excede a capacidade atual):
+        $K(i, w) = K(i - 1, w)$
+      - Senão:
+        $K(i, w) = max(K(i - 1, w), v_i + K(i - 1, w - w_i))$
+  ]
 ]
 
 #pagebreak()
@@ -4019,15 +3883,16 @@ e direita é no máximo 1.
         title: smallcaps[Função knapsack(valores, pesos, n, W):],
       )[
         + criar tabela $K[0..n][0..W]$
-        + para $i$ de $0$ até $n$:
-        + para $w$ de $0$ até $W$:
-          + se $i == 0$ ou $w == 0$:
-            + $K[i][w] = 0$
-          + senão se $"pesos"[i - 1] \leq w$:
-            + $K[i][w] = max("valores"[i - 1] + K[i - 1][w - "pesos"[i - 1]], \ K[i - 1][w])$
-          + senão:
-            + $K[i][w] = K[i - 1][w]$
-        + retornar $K[n][W]$
+        + *para* $i$ de $0$ até $n$:
+          + *para* $w$ de $0$ até $W$:
+            + $K[i][w] := 0$
+        + *para* $i$ de $1$ até $n$:
+          + *para* $w$ de $0$ até $W$:
+            + *se* $"pesos"[i - 1] <= w$:
+              + $K[i][w] := max(K[i - 1][w], "valores"[i - 1] + K[i - 1][w - "pesos"[i - 1]])$
+            + *senão*:
+              + $K[i][w] := K[i - 1][w]$
+        + *retornar* $K[n][W]$
       ]
     ],
   ) <knapsack>
@@ -4062,11 +3927,14 @@ e direita é no máximo 1.
   ]
 ]
 
-== Análise de Complexidade
+#pagebreak()
+
+=== Análise de Complexidade
 
 #align(horizon)[
   - *Complexidade de Tempo:* $O(n W)$, onde $n$ é o número de itens e $W$ é a capacidade da mochila.
-  - *Complexidade de Espaço:* $O(n W)$, devido à tabela utilizada.
+  - *Complexidade de Espaço:* $O(n W)$, devido à tabela utilizada (redutível a $O(W)$ com um vetor 1D).
+  - *Nota (Pseudopolinomial):* $O(n W)$ é polinomial no valor numérico de $W$, mas *exponencial* no número de bits $log_2 W$ — compatível com o fato de _0-1 Knapsack_ ser $cal(N P)$-completo.
 ]
 
 == Outros Problemas Clássicos
@@ -4143,4 +4011,200 @@ e direita é no máximo 1.
   - *Tarefa:* Implementar o algoritmo de LCS (Subsequência Comum Máxima) e analisar sua complexidade.
   - *Tarefa:* Resolver o Problema do Corte de Hastes usando programação dinâmica e comparar com a abordagem recursiva simples.
   - *Tarefa:* Identificar um problema real que pode ser otimizado usando programação dinâmica e desenvolver a solução.
+]
+
+= Algoritmos Gulosos
+
+==
+
+#align(horizon + center)[
+  #image(
+    "images/greedy_algo_meme.jpeg",
+    width: 95%,
+  )
+]
+
+== Introdução
+
+#align(horizon)[
+  *Algoritmos Gulosos* são uma abordagem para resolver problemas de otimização
+  que segue a estratégia de fazer a melhor escolha local em cada etapa,
+  com a esperança de encontrar uma solução global ótima.
+
+  A ideia é construir uma solução peça por peça,
+  sempre escolhendo a opção que parece ser a melhor no momento.
+]
+
+== Características dos Algoritmos Gulosos
+
+#align(horizon)[
+  - *Escolha Gulosa (_Greedy Choice_)*: Em cada passo, escolhe a opção que parece ser a melhor no momento.
+  - *Subestrutura Ótima*: Uma solução ótima para o problema contém soluções ótimas para subproblemas.
+  - *Irrevogabilidade*: Decisões tomadas não são revistas posteriormente.
+]
+
+== Quando Usar Algoritmos Gulosos
+
+#align(horizon)[
+  - Quando o problema exibe a *propriedade gulosa*, ou seja, uma solução ótima pode ser alcançada fazendo escolhas locais ótimas.
+  - Quando o problema tem a *propriedade de subestrutura ótima*, permitindo que soluções ótimas sejam construídas a partir de subsoluções ótimas.
+]
+
+== Exemplo: _Fractional Knapsack_
+
+#align(horizon)[
+  - *Problema:* Dado um conjunto de itens, cada um com um peso e um valor, determine a fração de cada item a ser incluída em uma mochila com capacidade limitada de peso, de modo a maximizar o valor total.
+  - *Nota:* Itens podem ser divididos (diferente do _0-1 Knapsack_).
+]
+
+#pagebreak()
+
+=== Abordagem Gulosa
+
+#align(horizon)[
+  1. Calcular o valor por unidade de peso para cada item $(v_i / w_i)$.
+  2. Ordenar os itens em ordem decrescente de valor por unidade de peso.
+  3. Incluir o máximo possível do item com o maior valor por unidade de peso.
+  4. Se a capacidade permitir, passar para o próximo item na ordem e repetir o passo 3.
+]
+
+#pagebreak()
+
+=== Pseudocódigo
+
+#align(horizon)[
+  #figure(
+    kind: "algorithm",
+    supplement: [Algoritmo],
+    caption: [_Fractional Knapsack_ Guloso],
+    text(size: 8pt)[
+      #pseudocode-list(
+        title: smallcaps[Função fractional_knapsack(capacidade, itens):],
+      )[
+        + *para* cada item em itens:
+          + calcular $"valor_por_peso" := "valor" / "peso"$
+        + ordenar itens em ordem decrescente de $"valor_por_peso"$
+        + $"valor_total" := 0$
+        + *para* cada item em itens ordenados:
+          + *se* $"capacidade" > 0$:
+            + $"quantidade" := min("peso_item", "capacidade")$
+            + $"valor_total" := "valor_total" + "quantidade" times "valor_por_peso"$
+            + $"capacidade" := "capacidade" - "quantidade"$
+          + *senão*:
+            + *interromper* o _loop_
+        + *retornar* $"valor_total"$
+      ]
+    ],
+  ) <fractional-knapsack>
+]
+
+#pagebreak()
+
+=== Exemplo em C
+
+#align(horizon)[
+  #text(size: 6.4pt)[
+    ```c
+    typedef struct {
+        double value;
+        double weight;
+    } Item;
+
+    int compare(const void *a, const void *b) {
+        const Item *itemA = (const Item *)a;
+        const Item *itemB = (const Item *)b;
+        double ratioA = itemA->value / itemA->weight;
+        double ratioB = itemB->value / itemB->weight;
+        if (ratioB > ratioA) return 1;
+        if (ratioB < ratioA) return -1;
+        return 0;
+    }
+
+    double fractional_knapsack(Item items[], int n, double capacity) {
+        qsort(items, n, sizeof(Item), compare);
+        double total_value = 0.0;
+        double remaining_capacity = capacity;
+
+        for (int i = 0; i < n && remaining_capacity > 0; i++) {
+            double amount = fmin(items[i].weight, remaining_capacity);
+            total_value += amount * (items[i].value / items[i].weight);
+            remaining_capacity -= amount;
+        }
+
+        return total_value;
+    }
+    ```
+  ]
+]
+
+#pagebreak()
+
+=== Análise de Complexidade
+
+#align(horizon)[
+  - *Tempo de Ordenação:* $O(n log n)$ (ex.: _Merge Sort_, _Heap Sort_ ou caso médio do `qsort`).
+  - *Tempo Total:* $O(n log n)$
+  - *Espaço Auxiliar:* $O(log n)$ a $O(n)$, dependendo do algoritmo de ordenação ($O(1)$ com _Heap Sort_ iterativo).
+]
+
+== Características Importantes dos Algoritmos Gulosos
+
+#align(horizon)[
+  - *Simples e Intuitivos:* Fáceis de implementar e entender.
+  - *Eficiência:* Muitas vezes têm uma complexidade de tempo menor que algoritmos como programação dinâmica.
+  - *Limitações:* Nem sempre fornecem a solução ótima global; dependem das propriedades do problema.
+]
+
+== Problemas Comuns Resolvidos com Algoritmos Gulosos
+
+#align(horizon)[
+  - Problema de Seleção de Atividades
+  - Problema de Codificação de Huffman
+  - Problema do Troco com Moedas (para sistemas de moedas canônicos)
+  - Caminho Mais Curto em Grafos com pesos não negativos (Dijkstra)
+  - Problema do Caixeiro-Viajante (Heurísticas)
+]
+
+== Quando Algoritmos Gulosos Não Funcionam
+
+#align(horizon)[
+  - *Problema do _0-1 Knapsack_*:
+    Não é possível dividir itens; a abordagem gulosa não garante a solução ótima.
+  - *Problema do Caixeiro-Viajante:*
+    Escolher a próxima cidade mais próxima não leva à rota ótima global.
+]
+
+== Comparação com Programação Dinâmica
+
+#align(horizon)[
+  #text(size: 13pt)[
+    - *Programação Dinâmica:*
+      - Resolve subproblemas menores e armazena seus resultados para evitar recomputação.
+      - Pode garantir a solução ótima global quando a recorrência modela corretamente as restrições.
+      - Pode ser mais complexa e consumir mais tempo e espaço.
+    - *Algoritmos Gulosos:*
+      - Fazem a melhor escolha local sem considerar subproblemas.
+      - Podem não garantir a solução ótima global.
+      - Mais eficientes em termos de tempo e espaço.
+  ]
+]
+
+== Conclusão
+
+#align(horizon)[
+  - *Vantagens:*
+    - Simplicidade e eficiência.
+    - Adequados para problemas com propriedades gulosas e subestrutura ótima.
+  - *Desvantagens:*
+    - Não aplicável a todos os problemas.
+    - Pode não encontrar a solução ótima global.
+  - *Importante:*
+    - Analisar cuidadosamente o problema para determinar se uma abordagem gulosa é adequada.
+]
+
+== Seção Prática
+
+#align(horizon)[
+  - *Tarefa:* Resolva o Problema do _0-1 Knapsack_ usando uma abordagem gulosa e compare com a solução ótima.
+  - *Tarefa:* Identifique um problema que não possa ser resolvido de forma ótima com algoritmos gulosos e explique por quê.
 ]
