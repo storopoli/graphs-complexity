@@ -300,11 +300,12 @@ The first practical application of graph theory, solved by Euler in 1736.
 == Solution to the 7 Bridges
 
 #align(horizon)[
-  The solution to the Königsberg problem was provided by Euler. The graph requires
-  *two conditions* to be solved:
+  The solution to the Königsberg problem was provided by Euler. An undirected
+  graph has an Eulerian path if and only if it satisfies *two conditions*:
 
-  - The graph must be *fully connected*
-  - The graph must have exactly *0 or 2 vertices of odd degree*
+  - All vertices with non-zero degree belong to a *single connected component*
+  - The graph has exactly *0* (Eulerian circuit) or *2* (open Eulerian path)
+    *vertices of odd degree*
 ]
 
 == #link(
@@ -354,8 +355,8 @@ vertices, but may include additional vertices.
 
 == Induced Subgraph
 
-An *induced subgraph* is a subgraph that *includes all vertices and edges* whose
-endpoints belong to the vertex subset.
+An *induced subgraph* of $G$ formed from a vertex subset $V' subset.eq V$
+includes *all edges of $G$* whose endpoints both belong to $V'$.
 
 #align(horizon + center)[
   #figure(
@@ -366,18 +367,61 @@ endpoints belong to the vertex subset.
 
 == Isomorphism
 
-An isomorphism of the graphs $G$ and $H$ is a bijection#footnote[
-  a function that establishes a one-to-one correspondence between the elements of
-  two sets.
+#text(size: 13pt)[
+  An isomorphism between graphs $G$ and $H$ is a bijection#footnote[
+    a function that establishes a one-to-one correspondence between the elements of
+    two sets.
+  ]
+  $f: V(G) -> V(H)$ preserving adjacency:
+  $ forall u, v in V(G), quad (u, v) in E(G) <==> (f(u), f(v)) in E(H) $
 ]
-between the sets of vertices of $G$ and $H$:
 
-$ f: V(G) -> V(H) $
-
-#align(horizon + center)[
+#align(center)[
   #figure(
-    image("images/graph_isomorphism.png", width: 66%),
-    caption: "Isomorphic Graphs",
+    grid(
+      columns: (1fr, 1fr),
+      gutter: 4mm,
+      align: center + horizon,
+      raw-render(
+        ```dot
+        graph G {
+          layout=neato;
+          node [shape=circle, style=filled, width=0.45, fixedsize=true];
+          a [pos="0,1.2!", fillcolor="#ffcccc"];
+          b [pos="1.14,0.37!", fillcolor="#ffe5cc"];
+          c [pos="0.71,-0.97!", fillcolor="#ffffcc"];
+          d [pos="-0.71,-0.97!", fillcolor="#ccffcc"];
+          e [pos="-1.14,0.37!", fillcolor="#cce5ff"];
+          a -- b;
+          b -- c;
+          c -- d;
+          d -- e;
+          e -- a;
+        }
+        ```,
+        width: 40%,
+      ),
+      raw-render(
+        ```dot
+        graph H {
+          layout=neato;
+          node [shape=circle, style=filled, width=0.45, fixedsize=true];
+          1 [pos="0,1.2!", fillcolor="#ffcccc"];
+          4 [pos="1.14,0.37!", fillcolor="#ccffcc"];
+          2 [pos="0.71,-0.97!", fillcolor="#ffe5cc"];
+          5 [pos="-0.71,-0.97!", fillcolor="#cce5ff"];
+          3 [pos="-1.14,0.37!", fillcolor="#ffffcc"];
+          1 -- 2;
+          2 -- 3;
+          3 -- 4;
+          4 -- 5;
+          5 -- 1;
+        }
+        ```,
+        width: 40%,
+      ),
+    ),
+    caption: [Isomorphic graphs $G$ and $H$ ($a <-> 1, dots, e <-> 5$)],
   ) <isomorphic-graphs>
 ]
 
@@ -438,7 +482,7 @@ $ f: V(G) -> V(H) $
   ]:
 
   - Symmetric for undirected graphs
-  - Asymmetric for directed graphs
+  - Not necessarily symmetric for directed graphs
   - Space cost $O(n^2)$
   - Construction cost $O(n^2)$
   - Edge search cost $O(1)$
@@ -493,8 +537,8 @@ $ f: V(G) -> V(H) $
     $n$ is the number of vertices in the graph and $m$ is the number of edges.
   ]:
 
-  - Space cost $O(n + m)$#footnote[for undirected graphs.]<adjacency-list-cost>
-  - Construction cost $O(m)$#footnote(<adjacency-list-cost>)
+  - Space cost $O(n + m)$ (for both directed and undirected graphs)
+  - Construction cost $O(n + m)$
   - Edge search cost $O("deg"(v))$ (worst case $O(n)$)
 ]
 
@@ -585,10 +629,12 @@ $ f: V(G) -> V(H) $
 == Eulerian Path
 
 #align(horizon)[
-  An *Eulerian path* is a path that uses each edge exactly once. If such a path
-  exists, the graph is called traversable.
+  An *Eulerian path* (or *Eulerian trail*) is a path that uses each edge
+  exactly once (vertices may be repeated). If such a path exists, the graph is
+  called traversable.
 
-  An *Eulerian cycle* is a cycle that uses each edge exactly once.
+  An *Eulerian circuit* (often called an *Eulerian cycle*) is a closed trail
+  that starts and ends at the same vertex and uses each edge exactly once.
 ]
 
 == Hamiltonian Path
@@ -597,9 +643,10 @@ $ f: V(G) -> V(H) $
   A *Hamiltonian path* is a path that visits each vertex exactly once.
 
   A *Hamiltonian cycle*#footnote[
-    fun fact: one of the first zero-knowledge proof schemes was based on finding a
-    Hamiltonian cycle in a giant graph. For more details, see #link("https://en.wikipedia.org/wiki/Zero-knowledge_proof#Hamiltonian_cycle_for_a_large_graph")[Wikipedia]
-    and the #link("https://web.archive.org/web/20230103032937/http://euler.nmt.edu/~brian/students/pope.pdf")[original paper].
+    fun fact: one of the first zero-knowledge proof schemes (introduced by
+    Manuel Blum in 1986) was based on finding a Hamiltonian cycle in a large
+    graph. For more details, see #link("https://en.wikipedia.org/wiki/Zero-knowledge_proof#Hamiltonian_cycle_for_a_large_graph")[Wikipedia]
+    and this #link("https://web.archive.org/web/20230103032937/http://euler.nmt.edu/~brian/students/pope.pdf")[introductory exposition].
   ] is a cycle that visits each vertex exactly once.
 ]
 
@@ -642,9 +689,9 @@ returning to the starting city.
 
 #align(horizon)[
   Formulating it in graph terms, the TSP is a problem of finding a Hamiltonian
-  cycle such that the cost of the cycle is the smallest possible.
+  cycle $(v_1, v_2, dots, v_n, v_1)$ with minimum total cost:
 
-  $ C = min_("cycle") sum_(i=1)^n c_(i, i+1) $
+  $ C = min_((v_1, dots, v_n)) sum_(i=1)^n c_(v_i, v_(i+1)), quad "with" v_(n+1) = v_1 $
 ]
 
 == Practical Section (C or pseudocode)
@@ -675,7 +722,7 @@ A *rooted tree* is obtained by selecting one vertex as the root.
         c -> {e, f};
       }
       ```,
-      width: 50%,
+      width: 36%,
     ),
     caption: "Tree",
   ) <tree>
@@ -684,17 +731,19 @@ A *rooted tree* is obtained by selecting one vertex as the root.
 #pagebreak()
 
 #align(horizon)[
-  - *Root* (rooted tree): designated starting vertex. A rooted tree has exactly
-    one root.
-  - *Leaf* (rooted tree): vertex with no children (no outgoing edges in the
-    directed representation).
-  - *Level*: distance from the root.
-  - *Height*: maximum level.
-  - *Parent*: unique adjacent vertex one level closer to the root (except for
-    the root).
-  - *Child*: adjacent vertex one level farther from the root.
-  - *Ancestor*: any vertex on the path from the root to a given vertex.
-  - *Descendant*: any vertex in the subtree of a given vertex.
+  #text(size: 12.5pt)[
+    - *Root* (rooted tree): designated starting vertex. A rooted tree has exactly
+      one root.
+    - *Leaf* (rooted tree): vertex with no children (no outgoing edges in the
+      directed representation).
+    - *Level*: distance from the root.
+    - *Height*: maximum level.
+    - *Parent*: unique adjacent vertex one level closer to the root (except for
+      the root).
+    - *Child*: adjacent vertex one level farther from the root.
+    - *Ancestor*: any vertex on the path from the root to a given vertex.
+    - *Descendant*: any vertex in the subtree of a given vertex.
+  ]
 ]
 
 == Subtrees
@@ -750,7 +799,7 @@ Subtrees are trees that are subsets of a tree.
       width: 66%,
     ),
     caption: "Star Tree",
-  ) <tree-path>
+  ) <tree-star>
 ]
 
 #pagebreak()
@@ -803,8 +852,8 @@ Subtrees are trees that are subsets of a tree.
 
 == Balanced Trees
 
-A tree is *balanced* if the height difference between the left and right
-subtrees is at most 1.
+A binary tree is *height-balanced* if, *for every node*, the height difference
+between its left and right subtrees is at most 1.
 
 #align(horizon + center)[
   #figure(
@@ -816,7 +865,7 @@ subtrees is at most 1.
         c -> {e, f};
       }
       ```,
-      width: 45%,
+      width: 36%,
     ),
     caption: "Balanced Tree",
   ) <balanced-tree>
@@ -844,7 +893,7 @@ subtrees is at most 1.
 
 #align(horizon)[
   - Detect if a graph is a tree (i.e., if it is acyclic and connected)
-  - Detect which vertex is the root of a tree
+  - Detect which vertex is the root of a directed (rooted) tree
 ]
 
 = Interlude: Polynomial and Exponential Functions
@@ -858,13 +907,13 @@ subtrees is at most 1.
 #align(horizon)[
   A function is polynomial if it can be expressed in the form
 
-  $ O(a_n dot n^k + a_(n-1) dot n^(k-1) + ... + a_1 dot n + a_0) $
+  $ f(n) = a_k dot.c n^k + a_(k-1) dot.c n^(k-1) + dots.c + a_1 dot.c n + a_0 $
 
   where:
 
   - $n$ is the input size
-  - $k$ is a constant
-  - $a_n, a_{n-1}, ..., a_1, a_0$ are constant coefficients
+  - $k in NN_0$ is a non-negative integer constant (the degree)
+  - $a_k, a_(k-1), dots, a_1, a_0$ are constant coefficients ($a_k != 0$ for $k > 0$)
 ]
 
 == Examples
@@ -884,7 +933,7 @@ subtrees is at most 1.
 
     For example, in the function $n^3 + n^2 + 5n + 100$, the largest constant $k = 3$ will
     asymptotically#footnote[
-      as something approaches infinity, i.e., $lim -> oo$.
+      as the input size grows without bound, i.e., $n -> oo$.
     ]
     dominate the computation time, so the complexity is $O(n^3)$.
 
@@ -909,21 +958,21 @@ subtrees is at most 1.
 == Exponential Functions
 
 #align(horizon)[
-  A function has exponential growth when it can be bounded by
+  A function has exponential growth when it grows on the order of
 
-  $ O(c^n) $
+  $ c^n $
 
-  where $c > 1$ is a constant.
+  for some constant $c > 1$ (e.g., $Theta(c^n)$).
 
-  For example, $O(2^n)$ is an exponential complexity#footnote[
+  For example, $O(2^n)$ is an exponential upper bound#footnote[
     the exponent depends on $n$.
   ].
 ]
 
-== Types of Exponential Complexity
+== Superpolynomial and Exponential Growth Classes
 
 #align(horizon)[
-  - Exponential: $2^n$
+  - Exponential: $2^n$ (more generally, $c^n$ with $c > 1$)
   - Factorial: $n!$
   - Superexponential: $n^n$
   - Doubly Exponential: $2^(2^n)$
@@ -956,22 +1005,24 @@ subtrees is at most 1.
 
   #v(1em)
 
-  Algorithms with polynomial complexity belong to the class $cal(P)$
+  Decision problems solvable by an algorithm with polynomial time complexity
+  belong to the class $cal(P)$.
 ]
 
 == Class $cal(P)$
 
 #align(horizon)[
   A *decision problem* is a problem that has a *yes* or *no* answer. Such a
-  problem belongs to the class $cal(P)$ if there exists an algorithm that solves
-  any instance of the problem in *polynomial complexity*.
+  problem belongs to the class $cal(P)$ if there exists a *deterministic*
+  algorithm that solves any instance of the problem in *polynomial time*.
 ]
 
 == Class $cal(N P)$
 
 #align(horizon)[
   A decision problem belongs to the class $cal(N P)$ if there exists a
-  *polynomial-time algorithm that _verifies_ the solution to a problem*.
+  *polynomial-time algorithm that _verifies_ a proposed solution (certificate)*
+  for any "yes" instance.
 
   #v(1em)
 
@@ -981,13 +1032,17 @@ subtrees is at most 1.
 == Examples of $cal(P)$ and $cal(N P)$ Problems
 
 #align(horizon)[
-  - Class $cal(P)$:
-    - Sorting algorithms
-    - Search algorithms
+  #text(size: 14pt)[
+    - Class $cal(P)$ (decision problems):
+      - Element search ("Is $x$ in the array?")
+      - Graph connectivity ("Is there a path between $u$ and $v$?")
+      - Existence of an Eulerian path
 
-  - Class $cal(N P)$:
-    - Problem of prime factorization of integers
-    - Traveling salesman problem
+    - Class $cal(N P)$ (decision problems):
+      - Integer factorization decision ("Does $N$ have a factor $1 < d <= k$?")
+      - Existence of a Hamiltonian cycle
+      - Traveling Salesman Problem (decision form)
+  ]
 ]
 
 == $cal(P)$ vs $cal(N P)$
@@ -1023,10 +1078,10 @@ subtrees is at most 1.
 == $cal(N P)$-complete
 
 #align(horizon)[
-  A $cal(N P)$-complete problem is an $cal(N P)$ problem that is *as hard as any
-    other problem in $cal(N P)$*. If a $cal(N P)$-complete problem can be solved in
-  polynomial time, then all problems in $cal(N P)$-complete can also be solved in
-  polynomial time.
+  An $cal(N P)$-complete problem is a problem in $cal(N P)$ that is *as hard as
+    any other problem in $cal(N P)$*. If an $cal(N P)$-complete problem can be
+  solved in polynomial time, then *all problems in $cal(N P)$* can also be
+  solved in polynomial time (i.e., $cal(P) = cal(N P)$).
 ]
 
 == Boolean Satisfiability (SAT)
@@ -1036,18 +1091,18 @@ subtrees is at most 1.
   *propositional formula can be made true* by means of an appropriate assignment
   ("solution") of truth values to its variables.
 
-  $ (a and b and c) or (d and e and f) or (g and h and i) or (j and k and l) $
+  $ (a or not b or c) and (not a or d or not e) and (b or not c or e) $
 
-  where $a, b, c, d, e, f, g, h, i, j, k, l$ are boolean variables, and $and$ (`AND`)
-  and $or$ (`OR`) are boolean operators.
+  where $a, b, c, d, e$ are boolean variables, and $and$ (`AND`), $or$ (`OR`),
+  and $not$ (`NOT`) are boolean operators.
 
   #pagebreak()
 
   #v(1em)
 
   Although it is easy to verify whether a given assignment makes the formula true,
-  there is no known faster method for finding a satisfying assignment other than
-  testing all possible assignments.
+  there is no known *polynomial-time* algorithm for finding a satisfying
+  assignment in the worst case.
 
   #v(1em)
 
@@ -1079,12 +1134,12 @@ subtrees is at most 1.
 
 #align(horizon)[
   - $cal(N P)$-complete:
-    - Traveling Salesman Problem in decision form: "Is there a cycle with a cost less
-      than or equal to X?"
+    - Traveling Salesman Problem in decision form: "Is there a Hamiltonian cycle
+      with a cost less than or equal to $X$?"
 
   - $cal(N P)$-hard:
     - Traveling Salesman Problem in optimization form: "What is the minimum-cost
-      cycle?"
+      Hamiltonian cycle?"
 ]
 
 == Practical Section (C)
@@ -1109,8 +1164,9 @@ subtrees is at most 1.
     - Write an algorithm that determines the subset of items that maximizes the total
       value in the backpack without exceeding the total weight $W$.
 
-    - Write an algorithm that, given a certain input of items and capacity, determines
-      whether it is possible to fit all items in the backpack.
+    - Write an algorithm that, given items, capacity $W$, and a target value $V$,
+      determines whether there exists a subset of items with total weight at most
+      $W$ and total value at least $V$ (decision form).
   ]
 ]
 
@@ -1135,8 +1191,9 @@ subtrees is at most 1.
 == Big-O Notation
 
 #align(horizon)[
-  Big-O notation ($O$) is used to describe the *worst-case runtime of an
-    algorithm* in terms of the *input size $n$*.
+  Big-O notation ($O$) describes an *asymptotic upper bound* on an algorithm's
+  resource usage (most commonly its *worst-case runtime*) in terms of the
+  *input size $n$*.
 ]
 
 == Steps to Determine Complexity
@@ -1170,15 +1227,18 @@ subtrees is at most 1.
 
 == Control Structures
 
-- *Sequential Structures*: constant complexity $O(1)$
-- *Conditional Structures*: constant complexity $O(1)$
-- *Loops*: linear complexity $O(n)$
-- *Nested Loop*: quadratic complexity $O(n^2)$
-- *Recursion*:
-  - *Linear*: linear complexity $O(n)$
-  - *Divide-and-Conquer*: often $O(log n)$ to $O(n log n)$ (depends on per-level work)
-  - *Binary*: complexity $O(n log n)$
-  - *Exponential*: exponential complexity $O(2^n)$
+#align(horizon)[
+  #text(size: 11.5pt)[
+    - *Sequential Structures*: constant complexity $O(1)$
+    - *Conditional Structures*: constant complexity $O(1)$ (plus the executed branch)
+    - *Simple Loop* ($n$ iterations of $O(1)$ work): linear complexity $O(n)$
+    - *Nested Loop* ($n times n$ iterations of $O(1)$ work): quadratic complexity $O(n^2)$
+    - *Recursion*:
+      - *Linear* ($T(n) = T(n-1) + O(1)$): $O(n)$
+      - *Divide-and-Conquer*: depends on subproblems and per-level work (e.g., $O(log n)$ Binary Search, $O(n log n)$ Merge Sort)
+      - *Exponential* (e.g., naive Fibonacci): $O(2^n)$
+  ]
+]
 
 == Sequential Structures
 
@@ -1289,7 +1349,7 @@ subtrees is at most 1.
 
   #pagebreak()
 
-  - *Binary Recursion (like Merge Sort):*:
+  - *Binary Recursion (like Merge Sort)*:
 
     ```c
     void merge_sort(int arr[], int n) {
@@ -1335,7 +1395,7 @@ subtrees is at most 1.
   int binary_search(int arr[], int n, int x) {
       int start = 0, end = n - 1;
       while (start <= end) {
-          int mid = (start + end) / 2;
+          int mid = start + (end - start) / 2;
           if (arr[mid] == x) return mid;
           if (arr[mid] < x) start = mid + 1;
           else end = mid - 1;
@@ -1657,7 +1717,7 @@ subtrees is at most 1.
     #pagebreak()
 
     Merge two sorted arrays:
-    // Total complexity: O(N log N)
+    // Total complexity: O(m + n) = O(N)
     #text(size: 8pt)[
       ```c
       void merge_sorted_arrays(int A[], int B[], int m, int n, int C[]) {
@@ -1780,7 +1840,7 @@ subtrees is at most 1.
       #pseudocode-list(
         title: smallcaps[given a list $A$ of $n$ elements with values $A_0, dots A_(n-1)$, and target value $T$:],
       )[
-        + *for* $i$ *in* $A$:
+        + *for* $i$ from $0$ to $n - 1$:
           + *if* $A_i = T$:
             + *return* $i$
         + *return* _null_
@@ -1898,7 +1958,7 @@ subtrees is at most 1.
 
 #pagebreak()
 
-=== What if we $k > 1$ pivots?
+=== What if we use $k > 1$ pivots?
 
 #align(horizon)[
   #text(size: 14pt)[
@@ -1953,7 +2013,7 @@ subtrees is at most 1.
 #align(horizon)[
   - *Uses a Queue*
   - *Guarantees the Shortest Path in Unweighted Graphs*
-  - *Time Complexity*: $O(V + E)$, where $V$ is the number of vertices and $E$ is the number of edges.
+  - *Time Complexity*: $O(V + E)$ with adjacency lists ($O(V^2)$ with an adjacency matrix), where $V$ is the number of vertices and $E$ is the number of edges.
 ]
 
 #pagebreak()
@@ -2017,6 +2077,9 @@ subtrees is at most 1.
     }
     ```
   ]
+  #text(size: 10pt)[
+    Note: using an adjacency matrix runs in $O(V^2)$; an adjacency list achieves $O(V + E)$.
+  ]
 ]
 
 #pagebreak()
@@ -2072,7 +2135,7 @@ subtrees is at most 1.
 #align(horizon)[
   - *Uses a Stack* (can be implemented recursively)
   - *Does Not Guarantee the Shortest Path*
-  - *Time Complexity*: $O(V + E)$
+  - *Time Complexity*: $O(V + E)$ with adjacency lists ($O(V^2)$ with an adjacency matrix)
 ]
 
 #pagebreak()
@@ -2084,7 +2147,7 @@ subtrees is at most 1.
     kind: "algorithm",
     supplement: [Algorithm],
     caption: [Depth-first Search],
-    text(size: 12pt)[
+    text(size: 10pt)[
       #pseudocode-list(
         title: smallcaps[given a graph $G$, a vertex $v$, and target value $T$:],
       )[
@@ -2093,8 +2156,8 @@ subtrees is at most 1.
           + *return* $v$
         + *for* all edges from $v$ to $w$ *in* $G$.adjacentEdges(v):
           + *if* $!w$.discovered:
-            + $r := "DFS"(G, w)$
-            + *if* $r \neq "null"$:
+            + $r := "DFS"(G, w, T)$
+            + *if* $r != "null"$:
               + *return* $r$
         + *return* _null_
       ]
@@ -2107,7 +2170,7 @@ subtrees is at most 1.
 === Example in C (Recursive)
 
 #align(horizon)[
-  #text(size: 14pt)[
+  #text(size: 10.5pt)[
     ```c
     int dfs(int graph[][MAX], int current, int visited[], int n, int target) {
         if (current == target)
@@ -2124,6 +2187,9 @@ subtrees is at most 1.
         return -1;
     }
     ```
+  ]
+  #text(size: 9pt)[
+    Note: using an adjacency matrix runs in $O(V^2)$; an adjacency list achieves $O(V + E)$.
   ]
 ]
 
@@ -2175,8 +2241,8 @@ subtrees is at most 1.
       table.header([*Characteristic*], [*BFS*], [*DFS*]),
       [*Data Structure*], [Queue], [Stack],
       [*Memory Usage*],
-      [Higher (stores all neighbors)],
-      [Lower (stores only current path)],
+      [$O(V)$ worst case (frontier width)],
+      [$O(V)$ worst case (current path depth)],
 
       [*Shortest Path*], [Yes (in unweighted graphs)], [Not necessarily],
       [*Completeness*], [Yes], [Yes],
@@ -2246,7 +2312,6 @@ subtrees is at most 1.
   - *Heap Sort*
   - *Counting Sort*
   - *Radix Sort*
-  - *Bucket Sort*
 ]
 
 == Bubble Sort
@@ -2283,10 +2348,14 @@ subtrees is at most 1.
     caption: [Bubble Sort],
     text(size: 12pt)[
       #pseudocode-list(title: smallcaps[Given an array $A$ of $n$ elements:])[
-        + *for* $i$ from $0$ to $n - 1$:
-          + *for* $j$ from $0$ to $n - i - 1$:
+        + *for* $i$ from $0$ to $n - 2$:
+          + $"swapped" := "false"$
+          + *for* $j$ from $0$ to $n - i - 2$:
             + *if* $A[j] > A[j + 1]$:
               + swap $A[j]$ and $A[j + 1]$
+              + $"swapped" := "true"$
+          + *if* *not* $"swapped"$:
+            + *break*
       ]
     ],
   ) <bubble-sort>
@@ -2297,10 +2366,11 @@ subtrees is at most 1.
 === Example in C
 
 #align(horizon)[
-  #text(size: 14pt)[
+  #text(size: 11pt)[
     ```c
     void bubble_sort(int arr[], int n) {
         for (int i = 0; i < n - 1; i++) {
+            bool swapped = false;
             // Last i elements are already in place
             for (int j = 0; j < n - i - 1; j++) {
                 if (arr[j] > arr[j + 1]) {
@@ -2308,8 +2378,10 @@ subtrees is at most 1.
                     int temp = arr[j];
                     arr[j] = arr[j + 1];
                     arr[j + 1] = temp;
+                    swapped = true;
                 }
             }
+            if (!swapped) break;
         }
     }
     ```
@@ -2355,6 +2427,8 @@ subtrees is at most 1.
   7. Repeat until the array is sorted.
 ]
 
+#pagebreak()
+
 === Pseudocode
 
 #align(horizon)[
@@ -2364,11 +2438,11 @@ subtrees is at most 1.
     caption: [Selection Sort],
     text(size: 12pt)[
       #pseudocode-list(title: smallcaps[Given an array $A$ of $n$ elements:])[
-        + *for* $i$ from $0$ to $n - 1$:
+        + *for* $i$ from $0$ to $n - 2$:
           + $"minIdx" := i$
-          + *for* $j$ from $i + 1$ to $n$:
+          + *for* $j$ from $i + 1$ to $n - 1$:
             + *if* $A[j] < A["minIdx"]$:
-              + minIdx := $j$
+              + $"minIdx" := j$
           + swap $A[i]$ and $A["minIdx"]$
       ]
     ],
@@ -2390,7 +2464,7 @@ subtrees is at most 1.
                     min_idx = j;
             }
             // Swap the found minimum element with
-            // the first element
+            // the first unsorted element
             int temp = arr[min_idx];
             arr[min_idx] = arr[i];
             arr[i] = temp;
@@ -2486,6 +2560,8 @@ subtrees is at most 1.
   ]
 ]
 
+#pagebreak()
+
 === Complexity Analysis
 
 #align(horizon)[
@@ -2531,7 +2607,7 @@ subtrees is at most 1.
         title: smallcaps[Function merge_sort(array A, left, right):],
       )[
         + *if* $"left" < "right"$:
-          + $"mid" := ("left" + "right") / 2$
+          + $"mid" := floor(("left" + "right") / 2)$
           + $"merge_sort"(A, "left", "mid")$
           + $"merge_sort"(A, "mid" + 1, "right")$
           + $"merge"(A, "left", "mid", "right")$
@@ -2655,9 +2731,9 @@ subtrees is at most 1.
         title: smallcaps[Function quick_sort(array A, low, high):],
       )[
         + *if* $"low" < "high"$:
-          + $pi := "partition"(A, "low", "high")$
-          + $"quick_sort"(A, "low", pi - 1)$
-          + $"quick_sort"(A, pi + 1, "high")$
+          + $"pi" := "partition"(A, "low", "high")$
+          + $"quick_sort"(A, "low", "pi" - 1)$
+          + $"quick_sort"(A, "pi" + 1, "high")$
       ]
     ],
   ) <quick-sort>
@@ -2737,7 +2813,7 @@ subtrees is at most 1.
     - Average Case: $O(n log n)$
     - Worst Case: $O(n^2)$
       (when the smallest or largest element is always chosen as the pivot)
-  - *Space Complexity*: $O(log n)$ (due to recursive calls)
+  - *Space Complexity*: $O(log n)$ average, $O(n)$ worst case (recursion stack)
   - *Stability*: Unstable
 ]
 
@@ -2760,7 +2836,7 @@ subtrees is at most 1.
   2. Swap the root (maximum value) of the heap with the last element.
   3. Reduce the heap size by one.
   4. `heapify` the root element to get the highest element at root again.
-  5. Repeat steps 2 to 4 until the heap size is greater than 1.
+  5. Repeat steps 2 to 4 while the heap size is greater than 1.
 ]
 
 #pagebreak()
@@ -2774,11 +2850,11 @@ subtrees is at most 1.
     caption: [Heap Sort],
     text(size: 12pt)[
       #pseudocode-list(title: smallcaps[Function heap_sort(array A, n):])[
-        + *for* $i$ from $n / 2 - 1$ down to $0$:
-          + heapify(A, n, i)
-        + *for* $i$ from $n - 1$ down to $0$:
+        + *for* $i$ from $floor(n / 2) - 1$ down to $0$:
+          + $"heapify"(A, n, i)$
+        + *for* $i$ from $n - 1$ down to $1$:
           + swap $A[0]$ and $A[i]$
-          + heapify(A, i, 0)
+          + $"heapify"(A, i, 0)$
       ]
     ],
   ) <heap-sort>
@@ -2839,7 +2915,7 @@ subtrees is at most 1.
             heapify(arr, n, i);
 
         // One by one extract an element from heap
-        for (int i = n - 1; i >= 0; i--) {
+        for (int i = n - 1; i > 0; i--) {
             // Move current root to end
             int temp = arr[0];
             arr[0] = arr[i];
@@ -2862,7 +2938,7 @@ subtrees is at most 1.
     - Best Case: $O(n log n)$
     - Average Case: $O(n log n)$
     - Worst Case: $O(n log n)$
-  - *Space Complexity*: $O(1)$
+  - *Space Complexity*: $O(1)$ iterative ($O(log n)$ recursion stack with recursive `heapify`)
   - *Stability*: Unstable
 ]
 
@@ -2960,10 +3036,10 @@ subtrees is at most 1.
 === Complexity Analysis
 
 #align(horizon)[
-  - *Time Complexity*: $O(n + k)$ where $k$ is the range of the input.
+  - *Time Complexity*: $O(n + k)$ where $k$ is the range of input values ($max + 1$ for non-negative integers).
   - *Space Complexity*: $O(n + k)$
   - *Stability*: Stable
-  - *Limitation*: Only works with integers and when $k$ is not significantly greater than $n$.
+  - *Limitation*: Shown implementation assumes non-negative integers (offsetting is needed for negatives), and works best when $k$ is not significantly greater than $n$.
 ]
 
 == Radix Sort
@@ -3078,13 +3154,13 @@ subtrees is at most 1.
     - $b$: Base of numbering system (10 for decimal)
   - *Space Complexity*: $O(n + b)$
   - *Stability*: Stable
-  - *Limitation*: Works best when $d$ is not significantly large.
+  - *Limitation*: Shown implementation assumes non-negative integers and works best when $d$ is not significantly large.
 ]
 
-== Comparison of Sorting Algos
+== Comparison of Sorting Algorithms
 
 #align(horizon)[
-  #text(size: 9pt)[
+  #text(size: 7.5pt)[
     #table(
       columns: 7,
       align: left + horizon,
@@ -3134,7 +3210,7 @@ subtrees is at most 1.
       [$O(n log n)$],
       [$O(n log n)$],
       [$O(n^2)$],
-      [$O(log n)$],
+      [$O(log n)$ / $O(n)$],
       [No],
       [Partition],
 
@@ -3142,7 +3218,7 @@ subtrees is at most 1.
       [$O(n log n)$],
       [$O(n log n)$],
       [$O(n log n)$],
-      [$O(1)$],
+      [$O(1)$ / $O(log n)$],
       [No],
       [Selection],
 
@@ -3155,13 +3231,16 @@ subtrees is at most 1.
       [Counting],
 
       [*Radix Sort*],
-      [$O(n k)$],
-      [$O(n k)$],
-      [$O(n k)$],
-      [$O(n + k)$],
+      [$O(d(n + b))$],
+      [$O(d(n + b))$],
+      [$O(d(n + b))$],
+      [$O(n + b)$],
       [Yes],
       [Digit],
     )
+  ]
+  #text(size: 7.5pt)[
+    Quick Sort space: $O(log n)$ average, $O(n)$ worst case. Heap Sort space: $O(1)$ iterative, $O(log n)$ recursive. Counting Sort: $k$ = value range. Radix Sort: $d$ = digits, $b$ = base.
   ]
 ]
 
@@ -3235,9 +3314,9 @@ subtrees is at most 1.
   - *Bonus: Implementation in Haskell*:
 
     ```haskell
-    fatorial :: Int -> Int
-    fatorial 0 = 1
-    fatorial n = n * fatorial (n - 1)
+    factorial :: Int -> Int
+    factorial 0 = 1
+    factorial n = n * factorial (n - 1)
     ```
 ]
 
@@ -3248,23 +3327,20 @@ subtrees is at most 1.
     raw-render(
       ```dot
       digraph Factorial {
+        rankdir=LR;
         n4 [label="f(4)"];
         n3 [label="f(3)"];
-        n2_1 [label="f(2)"];
-        n2_2 [label="f(2)"];
-        n1_1 [label="f(1)"];
-        n1_2 [label="f(1)"];
-        n1_3 [label="f(1)"];
-        n0_1 [label="f(0)"];
-        n0_2 [label="f(0)"];
+        n2 [label="f(2)"];
+        n1 [label="f(1)"];
+        n0 [label="f(0) = 1"];
 
-        n4 -> {n3, n2_1};
-        n3 -> {n2_2, n1_3};
-        n2_1 -> {n1_1, n0_1};
-        n2_2 -> {n1_2, n0_2};
+        n4 -> n3 [label="4 *"];
+        n3 -> n2 [label="3 *"];
+        n2 -> n1 [label="2 *"];
+        n1 -> n0 [label="1 *"];
       }
       ```,
-      width: 70%,
+      width: 90%,
     ),
     caption: "Recursion Tree for factorial(4)",
   )
@@ -3499,7 +3575,7 @@ subtrees is at most 1.
   - The leaf nodes are the base cases of the recursion:
     subproblems of size less than $k$ that are not solved recursively.
   - Each node performs an amount of work corresponding to the size of
-    the subproblem $m$ given by $p(m)$.
+    the subproblem $m$ given by $f(m)$.
   - The total amount of work performed by the complete algorithm is
     the sum of the work performed by all nodes in the tree.
 
@@ -3520,29 +3596,31 @@ subtrees is at most 1.
   The complexity of divide and conquer algorithms can be
   expressed by the *Master Recurrence*:
 
-  $ T(n) = a T(n / b) + f(n) $
+  $ T(n) = a T(n / b) + f(n) quad (a >= 1, b > 1) $
 
   #pagebreak()
 
   Where:
 
   - $T(n)$: Execution time of the algorithm on an input of size $n$.
-  - $a$: Number of subproblems.
-  - $b$: Factor by which the problem size is divided.
-  - $f(n)$: Cost of dividing and combining the subproblems.
+  - $a >= 1$: Number of subproblems.
+  - $b > 1$: Factor by which the problem size is divided.
+  - $f(n)$: Cost of dividing and combining the subproblems (asymptotically positive).
 
   #pagebreak()
 
-  The solution to this recurrence depends on the relationship between $f(n)$ and $n^(log_b a)$.
+  #text(size: 13pt)[
+    The solution to this recurrence depends on the relationship between $f(n)$ and $n^(log_b a)$.
 
-  - *Case 1*: if $f(n) = O(n^(log_b a - epsilon))$ for some constant $epsilon > 0$,
-    then $T(n) = O(n^(log_b a))$.
+    - *Case 1*: if $f(n) = O(n^(log_b a - epsilon))$ for some constant $epsilon > 0$,
+      then $T(n) = Theta(n^(log_b a))$.
 
-  - *Case 2*: if $f(n) = O(n^(log_b a))$, then $T(n) = O(n^(log_b a) log n)$.
+    - *Case 2*: if $f(n) = Theta(n^(log_b a))$, then $T(n) = Theta(n^(log_b a) log n)$.
 
-  - *Case 3*: if $f(n) = O(n^(log_b a + epsilon))$ for some constant $epsilon > 0$
-    and if $a f(n/b) <= c f(n)$ for some constant $c < 1$,
-    then $T(n) = O(f(n))$.
+    - *Case 3*: if $f(n) = Omega(n^(log_b a + epsilon))$ for some constant $epsilon > 0$
+      and if $a f(n/b) <= c f(n)$ for some constant $c < 1$ and all sufficiently large $n$,
+      then $T(n) = Theta(f(n))$.
+  ]
 ]
 
 == Example: _Merge Sort_
@@ -3551,15 +3629,15 @@ subtrees is at most 1.
   #text(size: 14pt)[
     - *_Merge Sort_* divides the problem into 2 subproblems of size $n/2$:
 
-    $ T(n) = 2 T(n / 2) + O(n) $
+    $ T(n) = 2 T(n / 2) + Theta(n) $
 
-    - Here, $a = 2$, $b = 2$, $f(n) = O(n)$.
+    - Here, $a = 2$, $b = 2$, $f(n) = Theta(n)$.
 
     - We calculate $n^(log_b a) = n^(log_2 2) = n^1$.
 
-    - Since $f(n) = O(n^(log_b a))$, we are in *Case 2* of the Master Theorem.
+    - Since $f(n) = Theta(n^(log_b a))$, we are in *Case 2* of the Master Theorem.
 
-    - Therefore, $T(n) = O(n log n)$.
+    - Therefore, $T(n) = Theta(n log n)$.
   ]
 ]
 
@@ -3613,204 +3691,6 @@ subtrees is at most 1.
     optimizing for $O(log n)$.
 
   - *Hint*: Use the property that $x^n = (x^(n/2))^2$ for even $n$.
-]
-
-= Greedy Algorithms
-
-==
-
-#align(horizon + center)[
-  #image(
-    "images/greedy_algo_meme.jpeg",
-    width: 95%,
-  )
-]
-
-== Introduction
-
-#align(horizon)[
-  *Greedy Algorithms* are an approach to solve optimization problems
-  that follows the strategy of making the best local choice at each step,
-  with the hope of finding a globally optimal solution.
-
-  The idea is to build a solution piece by piece,
-  always choosing the option that seems the best at the moment.
-]
-
-== Characteristics of Greedy Algorithms
-
-#align(horizon)[
-  - *Greedy Choice*: At each step, choose the option that seems the best at the moment.
-  - *Optimal Substructure*: An optimal solution to the problem contains optimal solutions to subproblems.
-  - *Irrevocability*: Decisions made are not reconsidered later.
-]
-
-== When to Use Greedy Algorithms
-
-#align(horizon)[
-  - When the problem exhibits the *greedy property*, that is, an optimal solution can be achieved by making locally optimal choices.
-  - When the problem has the *optimal substructure property*, allowing optimal solutions to be constructed from optimal subsolutions.
-]
-
-== Example: Fractional Knapsack
-
-#align(horizon)[
-  - *Problem*: Given a set of items, each with a weight and a value, determine the fraction of each item to include in a knapsack with limited weight capacity, so as to maximize the total value.
-  - *Note*: Items can be divided (unlike the 0-1 Knapsack).
-]
-
-#pagebreak()
-
-=== Greedy Approach
-
-#align(horizon)[
-  1. Compute the value per unit weight for each item $(v_i / w_i)$.
-  2. Sort the items in decreasing order of value per unit weight.
-  3. Include as much as possible of the item with the highest value per unit weight.
-  4. If the capacity allows, move to the next item in order and repeat step 3.
-]
-
-#pagebreak()
-
-=== Pseudocode
-
-#align(horizon)[
-  #figure(
-    kind: "algorithm",
-    supplement: [Algorithm],
-    caption: [Greedy Fractional Knapsack],
-    text(size: 8pt)[
-      #pseudocode-list(
-        title: smallcaps[Function fractional_knapsack(capacity, items):],
-      )[
-        + *for* each item in items:
-          + compute $"value_per_weight" := "value" / "weight"$
-        + sort items in decreasing order of $"value_per_weight"$
-        + $"total_value" := 0$
-        + *for* each item in sorted items:
-          + *if* $"capacity" > 0$:
-            + $"amount" := \min("item_weight", "capacity")$
-            + $"total_value" := "total_value" + "amount" times "value_per_weight"$
-            + $"capacity" := "capacity" - "amount"$
-          + *else*:
-            + *break* the loop
-        + *return* $"total_value"$
-      ]
-    ],
-  ) <fractional-knapsack>
-]
-
-#pagebreak()
-
-=== Example in C
-
-#align(horizon)[
-  #text(size: 6.8pt)[
-    ```c
-    typedef struct {
-        double value;
-        double weight;
-    } Item;
-
-    int compare(const void *a, const void *b) {
-        Item *itemA = (Item *)a;
-        Item *itemB = (Item *)b;
-        double ratioA = itemA->value / itemA->weight;
-        double ratioB = itemB->value / itemB->weight;
-        return (ratioB - ratioA) > 0 ? 1 : -1;
-    }
-
-    double fractional_knapsack(Item items[], int n, double capacity) {
-        qsort(items, n, sizeof(Item), compare);
-        double total_value = 0.0;
-        double remaining_capacity = capacity;
-
-        for (int i = 0; i < n && remaining_capacity > 0; i++) {
-            double amount = fmin(items[i].weight, remaining_capacity);
-            total_value += amount * (items[i].value / items[i].weight);
-            remaining_capacity -= amount;
-        }
-
-        return total_value;
-    }
-    ```
-  ]
-]
-
-#pagebreak()
-
-=== Complexity Analysis
-
-#align(horizon)[
-  - *Sorting Time*: $O(n log n)$ due to Quicksort.
-  - *Total Time*: $O(n log n)$
-  - *Auxiliary Space*: $O(1)$ (if the sorting is in-place)
-]
-
-== Important Characteristics of Greedy Algorithms
-
-#align(horizon)[
-  - *Simple and Intuitive*: Easy to implement and understand.
-  - *Efficiency*: Often have a lower time complexity than algorithms like dynamic programming.
-  - *Limitations*: Do not always provide the globally optimal solution; depend on the problem's properties.
-]
-
-== Common Problems Solved with Greedy Algorithms
-
-#align(horizon)[
-  - Activity Selection Problem
-  - Huffman Coding Problem
-  - Coin Change Problem
-  - Minimum Cost Path in Graphs (Dijkstra)
-  - Traveling Salesman Problem (Heuristics)
-]
-
-#pagebreak()
-
-== When Greedy Algorithms Do Not Work
-
-#align(horizon)[
-  - *0-1 Knapsack Problem*:
-    It's not possible to divide items; the greedy approach does not guarantee the optimal solution.
-  - *Traveling Salesman Problem*:
-    Choosing the nearest next city does not lead to the globally optimal route.
-]
-
-== Comparison with Dynamic Programming
-
-#align(horizon)[
-  #text(size: 13pt)[
-    - *Dynamic Programming:*
-      - Solves smaller subproblems and stores their results to avoid recomputation.
-      - Can guarantee the globally optimal solution when the recurrence correctly models the problem constraints.
-      - Can be more complex and consume more time and space.
-    - *Greedy Algorithms:*
-      - Make the best local choice without considering subproblems.
-      - May not guarantee the globally optimal solution.
-      - More efficient in terms of time and space.
-  ]
-]
-
-#pagebreak()
-
-== Conclusion
-
-#align(horizon)[
-  - *Advantages:*
-    - Simplicity and efficiency.
-    - Suitable for problems with greedy properties and optimal substructure.
-  - *Disadvantages:*
-    - Not applicable to all problems.
-    - May not find the globally optimal solution.
-  - *Important:*
-    - Carefully analyze the problem to determine if a greedy approach is suitable.
-]
-
-== Practical Section
-
-#align(horizon)[
-  - *Task*: Solve the 0-1 Knapsack Problem using a greedy approach and compare with the optimal solution.
-  - *Task*: Identify a problem that cannot be optimally solved with greedy algorithms and explain why.
 ]
 
 = Dynamic Programming
@@ -3890,13 +3770,13 @@ subtrees is at most 1.
     ```c
     int fib_memo[MAX]; // Initialize with -1
     int fibonacci(int n) {
-    if (fib_memo[n] != -1)
+        if (fib_memo[n] != -1)
+            return fib_memo[n];
+        if (n <= 1)
+            fib_memo[n] = n;
+        else
+            fib_memo[n] = fibonacci(n - 1) + fibonacci(n - 2);
         return fib_memo[n];
-    if (n <= 1)
-        fib_memo[n] = n;
-    else
-        fib_memo[n] = fibonacci(n - 1) + fibonacci(n - 2);
-    return fib_memo[n];
     }
     ```
     - *Time Complexity:* $O(n)$
@@ -3909,9 +3789,10 @@ subtrees is at most 1.
 === Iterative Implementation (Bottom-Up)
 
 #align(horizon)[
-  #text(size: 14pt)[
+  #text(size: 13pt)[
     ```c
     int fibonacci(int n) {
+        if (n <= 1) return n;
         int fib[n + 1];
         fib[0] = 0;
         fib[1] = 1;
@@ -3953,7 +3834,7 @@ subtrees is at most 1.
 == Example: 0-1 Knapsack
 
 #align(horizon)[
-  - *Problem*: Given a set of items, each with a weight and a value, determine the number of each item to include in a collection so that the total weight is less than or equal to a given capacity and the total value is maximized.
+  - *Problem*: Given a set of items, each with a weight and a value, determine whether to include each item in a collection so that the total weight is less than or equal to a given capacity and the total value is maximized.
   - *Constraints*:
     - Each item can be included at most once.
     - Items cannot be divided.
@@ -3964,13 +3845,17 @@ subtrees is at most 1.
 === Approach with Dynamic Programming
 
 #align(horizon)[
-  - *Function Definition*:
-    - $K(n, W)$ is the maximum value that can be obtained considering the first $n$ items and maximum capacity $W$.
-  - *Recurrence*:
-    - If $w_n > W$ (weight of item $n$ is greater than current capacity):
-      $K(n, W) = K(n-1, W)$
-    - Else:
-      $K(n, W) = max(K(n-1, W), v_n + K(n-1, W - w_n))$
+  #text(size: 14pt)[
+    - *Function Definition*:
+      - $K(i, w)$ is the maximum value that can be obtained considering the first $i$ items and maximum capacity $w$.
+    - *Base Cases*:
+      - $K(0, w) = 0$ and $K(i, 0) = 0$
+    - *Recurrence* (for $i >= 1$):
+      - If $w_i > w$ (weight of item $i$ exceeds current capacity):
+        $K(i, w) = K(i - 1, w)$
+      - Else:
+        $K(i, w) = max(K(i - 1, w), v_i + K(i - 1, w - w_i))$
+  ]
 ]
 
 #pagebreak()
@@ -3987,16 +3872,16 @@ subtrees is at most 1.
         title: smallcaps[Function knapsack(values, weights, n, W):],
       )[
         + create table $K[0..n][0..W]$
-        + for $i$ from $0$ to $n$:
-          + for $w$ from $0$ to $W$:
-            + $K[i][w] = 0$
-        + for $i$ from $1$ to $n$:
-          + for $w$ from $0$ to $W$:
-            + if $"weights"[i-1] \leq w$:
-              + $K[i][w] = max(K[i-1][w], "values"[i-1] + K[i-1][w - "weights"[i-1]])$
-            + else:
-              + $K[i][w] = K[i-1][w]$
-        + return $K[n][W]$
+        + *for* $i$ from $0$ to $n$:
+          + *for* $w$ from $0$ to $W$:
+            + $K[i][w] := 0$
+        + *for* $i$ from $1$ to $n$:
+          + *for* $w$ from $0$ to $W$:
+            + *if* $"weights"[i - 1] <= w$:
+              + $K[i][w] := max(K[i - 1][w], "values"[i - 1] + K[i - 1][w - "weights"[i - 1]])$
+            + *else*:
+              + $K[i][w] := K[i - 1][w]$
+        + *return* $K[n][W]$
       ]
     ],
   ) <knapsack>
@@ -4031,11 +3916,14 @@ subtrees is at most 1.
   ]
 ]
 
-== Complexity Analysis
+#pagebreak()
+
+=== Complexity Analysis
 
 #align(horizon)[
   - *Time Complexity:* $O(n W)$, where $n$ is the number of items and $W$ is the knapsack capacity.
-  - *Space Complexity:* $O(n W)$, due to the table used.
+  - *Space Complexity:* $O(n W)$, due to the table used (reducible to $O(W)$ with a 1D array).
+  - *Note (Pseudo-polynomial):* $O(n W)$ is polynomial in the numeric value of $W$, but *exponential* in its bit length $log_2 W$ — consistent with 0-1 Knapsack being $cal(N P)$-complete.
 ]
 
 == Other Classic Problems
@@ -4094,7 +3982,7 @@ subtrees is at most 1.
 == Conclusion
 
 #align(horizon)[
-  #text(size: 14pt)[
+  #text(size: 12pt)[
     - *Advantages:*
       - Can guarantee the globally optimal solution when the DP model is valid.
       - Avoids redundant computations.
@@ -4113,4 +4001,200 @@ subtrees is at most 1.
   - *Task*: Implement the LCS (Longest Common Subsequence) algorithm and analyze its complexity.
   - *Task*: Solve the Rod Cutting Problem using dynamic programming and compare with the simple recursive approach.
   - *Task*: Identify a real-world problem that can be optimized using dynamic programming and develop the solution.
+]
+
+= Greedy Algorithms
+
+==
+
+#align(horizon + center)[
+  #image(
+    "images/greedy_algo_meme.jpeg",
+    width: 95%,
+  )
+]
+
+== Introduction
+
+#align(horizon)[
+  *Greedy Algorithms* are an approach to solve optimization problems
+  that follows the strategy of making the best local choice at each step,
+  with the hope of finding a globally optimal solution.
+
+  The idea is to build a solution piece by piece,
+  always choosing the option that seems the best at the moment.
+]
+
+== Characteristics of Greedy Algorithms
+
+#align(horizon)[
+  - *Greedy Choice*: At each step, choose the option that seems the best at the moment.
+  - *Optimal Substructure*: An optimal solution to the problem contains optimal solutions to subproblems.
+  - *Irrevocability*: Decisions made are not reconsidered later.
+]
+
+== When to Use Greedy Algorithms
+
+#align(horizon)[
+  - When the problem exhibits the *greedy property*, that is, an optimal solution can be achieved by making locally optimal choices.
+  - When the problem has the *optimal substructure property*, allowing optimal solutions to be constructed from optimal subsolutions.
+]
+
+== Example: Fractional Knapsack
+
+#align(horizon)[
+  - *Problem*: Given a set of items, each with a weight and a value, determine the fraction of each item to include in a knapsack with limited weight capacity, so as to maximize the total value.
+  - *Note*: Items can be divided (unlike the 0-1 Knapsack).
+]
+
+#pagebreak()
+
+=== Greedy Approach
+
+#align(horizon)[
+  1. Compute the value per unit weight for each item $(v_i / w_i)$.
+  2. Sort the items in decreasing order of value per unit weight.
+  3. Include as much as possible of the item with the highest value per unit weight.
+  4. If the capacity allows, move to the next item in order and repeat step 3.
+]
+
+#pagebreak()
+
+=== Pseudocode
+
+#align(horizon)[
+  #figure(
+    kind: "algorithm",
+    supplement: [Algorithm],
+    caption: [Greedy Fractional Knapsack],
+    text(size: 8pt)[
+      #pseudocode-list(
+        title: smallcaps[Function fractional_knapsack(capacity, items):],
+      )[
+        + *for* each item in items:
+          + compute $"value_per_weight" := "value" / "weight"$
+        + sort items in decreasing order of $"value_per_weight"$
+        + $"total_value" := 0$
+        + *for* each item in sorted items:
+          + *if* $"capacity" > 0$:
+            + $"amount" := min("item_weight", "capacity")$
+            + $"total_value" := "total_value" + "amount" times "value_per_weight"$
+            + $"capacity" := "capacity" - "amount"$
+          + *else*:
+            + *break* the loop
+        + *return* $"total_value"$
+      ]
+    ],
+  ) <fractional-knapsack>
+]
+
+#pagebreak()
+
+=== Example in C
+
+#align(horizon)[
+  #text(size: 6.4pt)[
+    ```c
+    typedef struct {
+        double value;
+        double weight;
+    } Item;
+
+    int compare(const void *a, const void *b) {
+        const Item *itemA = (const Item *)a;
+        const Item *itemB = (const Item *)b;
+        double ratioA = itemA->value / itemA->weight;
+        double ratioB = itemB->value / itemB->weight;
+        if (ratioB > ratioA) return 1;
+        if (ratioB < ratioA) return -1;
+        return 0;
+    }
+
+    double fractional_knapsack(Item items[], int n, double capacity) {
+        qsort(items, n, sizeof(Item), compare);
+        double total_value = 0.0;
+        double remaining_capacity = capacity;
+
+        for (int i = 0; i < n && remaining_capacity > 0; i++) {
+            double amount = fmin(items[i].weight, remaining_capacity);
+            total_value += amount * (items[i].value / items[i].weight);
+            remaining_capacity -= amount;
+        }
+
+        return total_value;
+    }
+    ```
+  ]
+]
+
+#pagebreak()
+
+=== Complexity Analysis
+
+#align(horizon)[
+  - *Sorting Time*: $O(n log n)$ (e.g., with Merge Sort, Heap Sort, or average-case `qsort`).
+  - *Total Time*: $O(n log n)$
+  - *Auxiliary Space*: $O(log n)$ to $O(n)$, depending on the sorting algorithm ($O(1)$ with iterative Heap Sort).
+]
+
+== Important Characteristics of Greedy Algorithms
+
+#align(horizon)[
+  - *Simple and Intuitive*: Easy to implement and understand.
+  - *Efficiency*: Often have a lower time complexity than algorithms like dynamic programming.
+  - *Limitations*: Do not always provide the globally optimal solution; depend on the problem's properties.
+]
+
+== Common Problems Solved with Greedy Algorithms
+
+#align(horizon)[
+  - Activity Selection Problem
+  - Huffman Coding Problem
+  - Coin Change Problem (for canonical coin systems)
+  - Shortest Path in Graphs with non-negative weights (Dijkstra)
+  - Traveling Salesman Problem (Heuristics)
+]
+
+== When Greedy Algorithms Do Not Work
+
+#align(horizon)[
+  - *0-1 Knapsack Problem*:
+    It's not possible to divide items; the greedy approach does not guarantee the optimal solution.
+  - *Traveling Salesman Problem*:
+    Choosing the nearest next city does not lead to the globally optimal route.
+]
+
+== Comparison with Dynamic Programming
+
+#align(horizon)[
+  #text(size: 13pt)[
+    - *Dynamic Programming:*
+      - Solves smaller subproblems and stores their results to avoid recomputation.
+      - Can guarantee the globally optimal solution when the recurrence correctly models the problem constraints.
+      - Can be more complex and consume more time and space.
+    - *Greedy Algorithms:*
+      - Make the best local choice without considering subproblems.
+      - May not guarantee the globally optimal solution.
+      - More efficient in terms of time and space.
+  ]
+]
+
+== Conclusion
+
+#align(horizon)[
+  - *Advantages:*
+    - Simplicity and efficiency.
+    - Suitable for problems with greedy properties and optimal substructure.
+  - *Disadvantages:*
+    - Not applicable to all problems.
+    - May not find the globally optimal solution.
+  - *Important:*
+    - Carefully analyze the problem to determine if a greedy approach is suitable.
+]
+
+== Practical Section
+
+#align(horizon)[
+  - *Task*: Solve the 0-1 Knapsack Problem using a greedy approach and compare with the optimal solution.
+  - *Task*: Identify a problem that cannot be optimally solved with greedy algorithms and explain why.
 ]
