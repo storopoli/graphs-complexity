@@ -6,13 +6,13 @@
 #define BASE 10  // Base of numeral system (decimal)
 
 /**
- * Function to get the maximum value in an array.
+ * Function to get the maximum value in a non-empty array.
  *
  * @param arr The array to search.
- * @param n The size of the array.
+ * @param n The size of the array (must be > 0).
  * @return The maximum value in the array.
  */
-int get_max(int arr[], int n) {
+int get_max(const int arr[], int n) {
   int max = arr[0];
   for (int i = 1; i < n; i++)
     if (arr[i] > max) max = arr[i];
@@ -21,14 +21,14 @@ int get_max(int arr[], int n) {
 
 /**
  * Function to perform Counting Sort based on a specific digit represented by
- * exp.
+ * exp using a pre-allocated output buffer.
  *
- * @param arr The array to sort.
+ * @param arr The array to sort (assumes non-negative integers).
+ * @param output Pre-allocated temporary buffer of size n.
  * @param n The size of the array.
- * @param exp The exponent representing the digit position.
+ * @param exp The power of BASE representing the digit position.
  */
-void counting_sort_by_digit(int arr[], int n, int exp) {
-  int *output = (int *)malloc(n * sizeof(int));
+void counting_sort_by_digit(int arr[], int output[], int n, int exp) {
   int count[BASE] = {0};
 
   // Store count of occurrences in count[]
@@ -46,38 +46,57 @@ void counting_sort_by_digit(int arr[], int n, int exp) {
   }
 
   // Copy the output array to arr[]
-  memcpy(arr, output, n * sizeof(int));
-
-  // Free allocated memory
-  free(output);
+  memcpy(arr, output, (size_t)n * sizeof(int));
 }
 
 /**
- * Function to perform Radix Sort on an array.
+ * Function to perform Radix Sort on an array of non-negative integers.
  *
- * @param arr The array to sort.
+ * @param arr The array to sort (assumes all elements are >= 0).
  * @param n The size of the array.
  */
 void radix_sort(int arr[], int n) {
-  // Find the maximum number to know the number of digits
-  int max = get_max(arr, n);
+  if (n <= 1) return;
 
-  // Do counting sort for every digit
-  for (int exp = 1; max / exp > 0; exp *= BASE)
-    counting_sort_by_digit(arr, n, exp);
+  // Validate non-negative precondition and find maximum value
+  for (int i = 0; i < n; i++) {
+    if (arr[i] < 0) {
+      fprintf(stderr, "Radix sort requires non-negative integers\n");
+      exit(1);
+    }
+  }
+
+  int max = get_max(arr, n);
+  int *output = (int *)malloc((size_t)n * sizeof(int));
+  if (!output) {
+    fprintf(stderr, "Memory allocation failed\n");
+    exit(1);
+  }
+
+  // Do counting sort for every digit (guarding against exp * BASE overflow)
+  for (int exp = 1;; exp *= BASE) {
+    counting_sort_by_digit(arr, output, n, exp);
+    if (max / exp < BASE) break;
+  }
+
+  free(output);
 }
 
 /**
  * Main function to demonstrate Radix Sort and measure execution time.
  */
-int main() {
+int main(void) {
   int N_values[] = {100000, 200000, 400000, 800000};
-  int num_tests = sizeof(N_values) / sizeof(N_values[0]);
+  int num_tests = (int)(sizeof(N_values) / sizeof(N_values[0]));
   int max_value = 1000000;  // Define a maximum value for elements in the array
 
   for (int t = 0; t < num_tests; t++) {
     int N = N_values[t];
-    int *arr = (int *)malloc(N * sizeof(int));
+    int *arr = (int *)malloc((size_t)N * sizeof(int));
+    if (!arr) {
+      fprintf(stderr, "Memory allocation failed\n");
+      return 1;
+    }
 
     // Seed the random number generator
     srand(123);

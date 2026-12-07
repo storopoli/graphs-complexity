@@ -10,9 +10,7 @@ void print_solution(int path[]) {
   for (int i = 0; i < N; i++) printf("%d ", path[i]);
 
   // Let us print the first vertex again to show the complete cycle
-  printf("%d ", path[0]);
-  printf("\n");
-  printf("\n");
+  printf("%d\n\n", path[0]);
 }
 
 /** A utility function to check if the vertex v can be added at index
@@ -70,6 +68,11 @@ int hamiltonian_cycle_util(int graph[N][N], int path[], int pos) {
  * otherwise return true and prints the path.
  */
 int hamiltonian_cycle(int graph[N][N]) {
+  if (N < 3) {
+    printf("Solution does not exist\n\n");
+    return 0;
+  }
+
   int path[N];
   for (int i = 0; i < N; i++) path[i] = -1;
 
@@ -79,8 +82,7 @@ int hamiltonian_cycle(int graph[N][N]) {
   // of the cycle as the graph is undirected
   path[0] = 0;
   if (hamiltonian_cycle_util(graph, path, 1) == 0) {
-    printf("Solution does not exist\n");
-    printf("\n");
+    printf("Solution does not exist\n\n");
     return 0;
   }
 
@@ -89,7 +91,7 @@ int hamiltonian_cycle(int graph[N][N]) {
 }
 
 /** Main function */
-int main() {
+int main(void) {
   /* Let us create the following graph
      (0)--(1)--(2)
       |   / \   |

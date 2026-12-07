@@ -52,13 +52,17 @@ void quick_sort(int arr[], int low, int high) {
 /**
  * Main function to demonstrate Quick Sort and measure execution time.
  */
-int main() {
+int main(void) {
   int N_values[] = {100000, 200000, 400000, 800000};
-  int num_tests = sizeof(N_values) / sizeof(N_values[0]);
+  int num_tests = (int)(sizeof(N_values) / sizeof(N_values[0]));
 
   for (int t = 0; t < num_tests; t++) {
     int N = N_values[t];
-    int *arr = (int *)malloc(N * sizeof(int));
+    int *arr = (int *)malloc((size_t)N * sizeof(int));
+    if (!arr) {
+      fprintf(stderr, "Memory allocation failed\n");
+      return 1;
+    }
 
     // Seed the random number generator
     srand(123);

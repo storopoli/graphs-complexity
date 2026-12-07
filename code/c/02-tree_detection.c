@@ -52,12 +52,12 @@ int is_tree(int graph[N][N]) {
   // Check if all vertices have been visited
   if (!all_visited(visited)) return 0;
 
-  // Return true if no cycle is found and all
+  // Return true if no cycle is found and all vertices are connected
   return 1;
 }
 
 /** Main function */
-int main() {
+int main(void) {
   // Tree example
   /*
      (0)--(1)--(2)
@@ -87,6 +87,19 @@ int main() {
                       {1, 1, 0, 0, 1},
                       {0, 1, 1, 1, 0}};
   printf("Test Case 2: Is Tree? %d\n", is_tree(graph2));
+
+  /*
+  // Non-tree example (disconnected forest: 0-1-2 and 3-4)
+     (0)--(1)--(2)
+
+     (3)--(4)
+  */
+  int graph3[N][N] = {{0, 1, 0, 0, 0},
+                      {1, 0, 1, 0, 0},
+                      {0, 1, 0, 0, 0},
+                      {0, 0, 0, 0, 1},
+                      {0, 0, 0, 1, 0}};
+  printf("Test Case 3: Is Tree? %d\n", is_tree(graph3));
 
   return 0;
 }

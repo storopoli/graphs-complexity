@@ -2,8 +2,6 @@
 #include <stdlib.h>
 #include <time.h>
 
-#define MAX_NODES 50000  // Adjust as needed
-
 /**
  * Node structure for adjacency list
  */
@@ -26,6 +24,10 @@ typedef struct Graph {
  */
 Node* createNode(int v) {
   Node* newNode = (Node*)malloc(sizeof(Node));
+  if (!newNode) {
+    fprintf(stderr, "Memory allocation failed\n");
+    exit(1);
+  }
   newNode->vertex = v;
   newNode->next = NULL;
   return newNode;
@@ -36,10 +38,18 @@ Node* createNode(int v) {
  */
 Graph* createGraph(int vertices) {
   Graph* graph = (Graph*)malloc(sizeof(Graph));
+  if (!graph) {
+    fprintf(stderr, "Memory allocation failed\n");
+    exit(1);
+  }
   graph->numVertices = vertices;
 
-  graph->adjLists = (Node**)malloc(vertices * sizeof(Node*));
-  graph->visited = (int*)malloc(vertices * sizeof(int));
+  graph->adjLists = (Node**)malloc((size_t)vertices * sizeof(Node*));
+  graph->visited = (int*)malloc((size_t)vertices * sizeof(int));
+  if (!graph->adjLists || !graph->visited) {
+    fprintf(stderr, "Memory allocation failed\n");
+    exit(1);
+  }
 
   for (int i = 0; i < vertices; i++) {
     graph->adjLists[i] = NULL;
@@ -65,36 +75,51 @@ void addEdge(Graph* graph, int src, int dest) {
 }
 
 /**
- * DFS algorithm
+ * Iterative DFS algorithm using an explicit heap stack to avoid stack overflow
+ * on deep graphs.
  */
-void dfs(Graph* graph, int vertex) {
-  graph->visited[vertex] = 1;
-
-  Node* temp = graph->adjLists[vertex];
-
-  while (temp) {
-    int adjVertex = temp->vertex;
-
-    if (graph->visited[adjVertex] == 0) {
-      dfs(graph, adjVertex);
-    }
-    temp = temp->next;
+void dfs(Graph* graph, int startVertex) {
+  if (graph->numVertices <= 0 || startVertex < 0 ||
+      startVertex >= graph->numVertices) {
+    return;
   }
+
+  int* stack = (int*)malloc((size_t)graph->numVertices * sizeof(int));
+  if (!stack) {
+    fprintf(stderr, "Memory allocation failed\n");
+    exit(1);
+  }
+
+  int top = 0;
+  graph->visited[startVertex] = 1;
+  stack[top++] = startVertex;
+
+  while (top > 0) {
+    int vertex = stack[--top];
+    Node* temp = graph->adjLists[vertex];
+
+    while (temp) {
+      int adjVertex = temp->vertex;
+      if (graph->visited[adjVertex] == 0) {
+        graph->visited[adjVertex] = 1;
+        stack[top++] = adjVertex;
+      }
+      temp = temp->next;
+    }
+  }
+
+  free(stack);
 }
 
 /**
  * Main function to demonstrate DFS and measure execution time.
  */
-int main() {
+int main(void) {
   int N_values[] = {1000, 5000, 10000, 20000, 50000};
-  int num_tests = sizeof(N_values) / sizeof(N_values[0]);
+  int num_tests = (int)(sizeof(N_values) / sizeof(N_values[0]));
 
   for (int t = 0; t < num_tests; t++) {
     int N = N_values[t];
-    if (N > MAX_NODES) {
-      printf("N exceeds MAX_NODES limit.\n");
-      continue;
-    }
 
     Graph* graph = createGraph(N);
 

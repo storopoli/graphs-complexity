@@ -1,83 +1,84 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <time.h>
 
 /**
- * Function to merge two subarrays of arr[].
- * First subarray is arr[left..mid]
- * Second subarray is arr[mid+1..right]
+ * Function to merge two sorted subarrays of arr[] using a shared scratch
+ * buffer. First subarray is arr[left..mid]; second is arr[mid+1..right].
  *
  * @param arr The main array containing both subarrays.
+ * @param temp Pre-allocated scratch buffer of at least right + 1 elements.
  * @param left The starting index of the first subarray.
  * @param mid The ending index of the first subarray.
  * @param right The ending index of the second subarray.
  */
-void merge(int arr[], int left, int mid, int right) {
-  int n1 = mid - left + 1;
-  int n2 = right - mid;
+void merge(int arr[], int temp[], int left, int mid, int right) {
+  int i = left;
+  int j = mid + 1;
+  int k = left;
 
-  // Create temp arrays
-  int *L = (int *)malloc(n1 * sizeof(int));
-  int *R = (int *)malloc(n2 * sizeof(int));
-
-  // Copy data to temp arrays L[] and R[]
-  for (int i = 0; i < n1; i++) L[i] = arr[left + i];
-  for (int j = 0; j < n2; j++) R[j] = arr[mid + 1 + j];
-
-  // Merge the temp arrays back into arr[left..right]
-  int i = 0;     // Initial index of first subarray
-  int j = 0;     // Initial index of second subarray
-  int k = left;  // Initial index of merged subarray
-
-  while (i < n1 && j < n2) {
-    if (L[i] <= R[j]) {
-      arr[k++] = L[i++];
+  while (i <= mid && j <= right) {
+    if (arr[i] <= arr[j]) {
+      temp[k++] = arr[i++];
     } else {
-      arr[k++] = R[j++];
+      temp[k++] = arr[j++];
     }
   }
 
-  // Copy the remaining elements of L[], if any
-  while (i < n1) arr[k++] = L[i++];
+  while (i <= mid) temp[k++] = arr[i++];
+  while (j <= right) temp[k++] = arr[j++];
 
-  // Copy the remaining elements of R[], if any
-  while (j < n2) arr[k++] = R[j++];
+  memcpy(arr + left, temp + left, (size_t)(right - left + 1) * sizeof(int));
+}
 
-  // Free the temporary arrays
-  free(L);
-  free(R);
+/**
+ * Recursive helper for Merge Sort.
+ */
+void merge_sort_rec(int arr[], int temp[], int left, int right) {
+  if (left < right) {
+    // Same as (left + right)/2 but avoids overflow
+    int mid = left + (right - left) / 2;
+
+    merge_sort_rec(arr, temp, left, mid);
+    merge_sort_rec(arr, temp, mid + 1, right);
+    merge(arr, temp, left, mid, right);
+  }
 }
 
 /**
  * Function to perform Merge Sort on an array.
  *
  * @param arr The array to sort.
- * @param left The starting index of the array.
- * @param right The ending index of the array.
+ * @param n The size of the array.
  */
-void merge_sort(int arr[], int left, int right) {
-  if (left < right) {
-    // Same as (left + right)/2 but avoids overflow
-    int mid = left + (right - left) / 2;
+void merge_sort(int arr[], int n) {
+  if (n <= 1) return;
 
-    // Sort first and second halves
-    merge_sort(arr, left, mid);
-    merge_sort(arr, mid + 1, right);
-
-    merge(arr, left, mid, right);
+  int *temp = (int *)malloc((size_t)n * sizeof(int));
+  if (!temp) {
+    fprintf(stderr, "Memory allocation failed\n");
+    exit(1);
   }
+
+  merge_sort_rec(arr, temp, 0, n - 1);
+  free(temp);
 }
 
 /**
  * Main function to demonstrate Merge Sort and measure execution time.
  */
-int main() {
+int main(void) {
   int N_values[] = {100000, 200000, 400000, 800000};
-  int num_tests = sizeof(N_values) / sizeof(N_values[0]);
+  int num_tests = (int)(sizeof(N_values) / sizeof(N_values[0]));
 
   for (int t = 0; t < num_tests; t++) {
     int N = N_values[t];
-    int *arr = (int *)malloc(N * sizeof(int));
+    int *arr = (int *)malloc((size_t)N * sizeof(int));
+    if (!arr) {
+      fprintf(stderr, "Memory allocation failed\n");
+      return 1;
+    }
 
     // Seed the random number generator
     srand(123);
@@ -91,7 +92,7 @@ int main() {
     clock_t start_time = clock();
 
     // Perform Merge Sort
-    merge_sort(arr, 0, N - 1);
+    merge_sort(arr, N);
 
     // Measure the end time
     clock_t end_time = clock();

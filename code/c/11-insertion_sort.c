@@ -26,13 +26,17 @@ void insertion_sort(int arr[], int n) {
 /**
  * Main function to demonstrate Insertion Sort and measure execution time.
  */
-int main() {
+int main(void) {
   int N_values[] = {10000, 20000, 30000, 40000};
-  int num_tests = sizeof(N_values) / sizeof(N_values[0]);
+  int num_tests = (int)(sizeof(N_values) / sizeof(N_values[0]));
 
   for (int t = 0; t < num_tests; t++) {
     int N = N_values[t];
-    int *arr = (int *)malloc(N * sizeof(int));
+    int *arr = (int *)malloc((size_t)N * sizeof(int));
+    if (!arr) {
+      fprintf(stderr, "Memory allocation failed\n");
+      return 1;
+    }
 
     // Seed the random number generator
     srand(123);

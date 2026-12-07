@@ -2,13 +2,9 @@
 #include <time.h>
 
 /**
- * Function to calculate x raised to the power n using divide and conquer.
- *
- * @param x The base value.
- * @param n The exponent value (can be negative).
- * @return The result of x raised to the power n.
+ * Internal helper using a 64-bit exponent to avoid signed overflow on INT_MIN.
  */
-double power(double x, int n) {
+static double power_ll(double x, long long n) {
   if (n == 0) return 1.0;
 
   if (n < 0) {
@@ -16,7 +12,7 @@ double power(double x, int n) {
     n = -n;
   }
 
-  double half = power(x, n / 2);
+  double half = power_ll(x, n / 2);
 
   if (n % 2 == 0)
     return half * half;
@@ -25,12 +21,21 @@ double power(double x, int n) {
 }
 
 /**
+ * Function to calculate x raised to the power n using divide and conquer.
+ *
+ * @param x The base value.
+ * @param n The exponent value (can be negative, including INT_MIN).
+ * @return The result of x raised to the power n.
+ */
+double power(double x, int n) { return power_ll(x, (long long)n); }
+
+/**
  * Main function to demonstrate the power function and measure execution time.
  */
-int main() {
+int main(void) {
   double x = 2.0;
   int N_values[] = {10, 20, 40, 80, 160, 320, 640};
-  int num_tests = sizeof(N_values) / sizeof(N_values[0]);
+  int num_tests = (int)(sizeof(N_values) / sizeof(N_values[0]));
 
   for (int t = 0; t < num_tests; t++) {
     int n = N_values[t];
