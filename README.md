@@ -4,8 +4,8 @@
 [![C code](https://img.shields.io/badge/code-C-blue)](./code/c)
 [![Haskell code](https://img.shields.io/badge/code-Haskell-purple)](./code/haskell)
 [![Zig code](https://img.shields.io/badge/code-Zig-orange)](./code/zig)
-[![Run on Repl.it](https://repl.it/badge/github/storopoli/grafos-complexidade)](https://repl.it/github/storopoli/grafos-complexidade)
-[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/#https://github.com/storopoli/grafos-complexidade)
+[![Run on Replit](https://replit.com/badge/github/storopoli/graphs-complexity)](https://replit.com/github/storopoli/graphs-complexity)
+[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/#https://github.com/storopoli/graphs-complexity)
 
 > [!NOTE]
 >
@@ -26,7 +26,7 @@
 1. Graphs, Paths, and Cycles;
 1. Trees;
 1. Computational Complexity;
-1. P, NP-Complete, and NP-Hard Problems.
+1. P, NP-Complete, and NP-Hard Problems;
 1. Algorithm Analysis;
 1. Search and Sorting Algorithms;
 1. Recursion;
@@ -39,13 +39,14 @@
 The primary programming language used for examples is C.
 Also there are [Haskell](https://www.haskell.org)
 and [Zig](https://ziglang.org) examples.
-Check them at `code/c/`, `code/haskell`, and `code/zig/` directories, respectively.
+Check them at `code/c/`, `code/haskell/`, and `code/zig/` directories, respectively.
 
 ## Dependencies
 
 - C/C++ Compiler;
-- (Optional) [GHC compiler for Haskell](https://www.haskell.org/ghc/);
-- (Optional) [Zig compiler](https://ziglang.org) compiler; and
+- (Optional) [GHC](https://www.haskell.org/ghc/) and [Cabal](https://www.haskell.org/cabal/) for Haskell;
+- (Optional) [Zig compiler](https://ziglang.org);
+- (Optional) [`just`](https://just.systems) command runner; and
 - [`typst`](https://typst.app) for the slides.
 
 The slides are generated using [Typst](https://typst.app) with GitHub Actions

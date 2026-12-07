@@ -1,6 +1,6 @@
 run = "just c"
 [nix]
-channel = "stable-25_05"
+channel = "unstable"
 
 [deployment]
 run = ["sh", "-c", "just c"]
