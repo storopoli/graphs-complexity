@@ -1,6 +1,6 @@
 {-# LANGUAGE NumericUnderscores #-}
 
-module Main where
+module Algorithms12MergeSort where
 
 import Utils
 
@@ -39,5 +39,5 @@ mergeSort xs = merge (mergeSort left) (mergeSort right)
     mid = length xs `div` 2
     (left, right) = splitAt mid xs
 
-main :: IO ()
-main = testSortingAlgorithm "Merge Sort" mergeSort [100_000, 200_000, 400_000, 800_000]
+run :: IO ()
+run = testSortingAlgorithm "Merge Sort" mergeSort [100_000, 200_000, 400_000, 800_000]

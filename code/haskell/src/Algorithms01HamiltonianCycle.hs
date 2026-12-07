@@ -1,4 +1,4 @@
-module Main where
+module Algorithms01HamiltonianCycle where
 
 import Data.Array
 
@@ -102,8 +102,8 @@ testCase (matrix, name) = do
             putStrLn ""
     putStrLn ""
 
-main :: IO ()
-main = do
+run :: IO ()
+run = do
     putStrLn "Hamiltonian Cycle Finder"
     putStrLn "========================"
     mapM_ testCase testCases

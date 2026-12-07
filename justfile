@@ -15,8 +15,8 @@ default:
 # Clean the PDFs and the output directory
 clean:
     @echo "Cleaning up"
-    rm slides/slides.pdf
-    rm slides/slides-pt.pdf
+    rm -f slides/slides.pdf
+    rm -f slides/slides-pt.pdf
     rm -rf output
 
 # Build the slides
@@ -70,7 +70,6 @@ z-compile:
     rm -rf ./output/*
     cd ./output
     for FILE in $(ls "$current_path/code/zig/"); do
-        BASENAME="${FILE%.zig}"
         zig build-exe "$current_path/code/zig/$FILE" -O ReleaseFast
     done
 
@@ -92,16 +91,16 @@ z-fmt:
 # Build all Haskell executables
 hs-build:
     @echo "Building all Haskell executables"
-    stack build
+    cabal build all
 
 # Show Haskell algorithms help menu
 hs-list:
     @echo "Showing Haskell algorithms menu"
-    stack run
+    cabal run -v0 graphs-complexity
 
 # Run Haskell algorithms (usage: just hs-run [all|number], e.g., just hr 01 or just hr all)
 hs-run algorithm="all": hs-build
     #!/usr/bin/env bash
     set -e
     echo "Running Haskell algorithm: {{algorithm}}"
-    stack run -- {{algorithm}}
+    cabal run -v0 graphs-complexity -- {{algorithm}}

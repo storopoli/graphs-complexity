@@ -2,7 +2,7 @@
 {-# LANGUAGE RankNTypes #-}
 {-# LANGUAGE ScopedTypeVariables #-}
 
-module Main where
+module Algorithms15CountingSort where
 
 import Control.Monad
 import Control.Monad.ST
@@ -53,5 +53,5 @@ countingSort arr = runST $ do
     -- Convert to list
     forM [0 .. n - 1] $ readArray output
 
-main :: IO ()
-main = testSortingAlgorithm "Counting Sort" countingSort [100_000, 200_000, 400_000, 800_000]
+run :: IO ()
+run = testSortingAlgorithm "Counting Sort" countingSort [100_000, 200_000, 400_000, 800_000]

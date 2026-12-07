@@ -1,4 +1,4 @@
-module Main where
+module Algorithms18DivideAndConquerPower where
 
 import Text.Printf
 import Utils
@@ -46,8 +46,8 @@ testPower x n = do
 
     putStrLn ""
 
-main :: IO ()
-main = do
+run :: IO ()
+run = do
     putStrLn "Power Calculation - Divide and Conquer vs Naive"
     putStrLn "==============================================="
     let x = 2.0

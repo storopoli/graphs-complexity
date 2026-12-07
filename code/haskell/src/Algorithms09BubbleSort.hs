@@ -1,6 +1,6 @@
 {-# LANGUAGE NumericUnderscores #-}
 
-module Main where
+module Algorithms09BubbleSort where
 
 import Utils
 
@@ -26,5 +26,5 @@ bubbleSort xs = bubbleSortHelper (length xs) xs
         | x > y = y : bubblePass (x : ys)
         | otherwise = x : bubblePass (y : ys)
 
-main :: IO ()
-main = testSortingAlgorithm "Bubble Sort" bubbleSort [10_000, 20_000, 30_000, 40_000]
+run :: IO ()
+run = testSortingAlgorithm "Bubble Sort" bubbleSort [10_000, 20_000, 30_000, 40_000]

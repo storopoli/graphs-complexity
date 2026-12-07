@@ -1,6 +1,6 @@
 {-# LANGUAGE NumericUnderscores #-}
 
-module Main where
+module Algorithms10SelectionSort where
 
 import Utils
 
@@ -27,5 +27,5 @@ selectionSort xs = minElem : selectionSort remaining
         | x == y = xs'
         | otherwise = x : removeFirst y xs'
 
-main :: IO ()
-main = testSortingAlgorithm "Selection Sort" selectionSort [10_000, 20_000, 30_000, 40_000]
+run :: IO ()
+run = testSortingAlgorithm "Selection Sort" selectionSort [10_000, 20_000, 30_000, 40_000]

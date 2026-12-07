@@ -2,7 +2,7 @@
 {-# LANGUAGE RankNTypes #-}
 {-# LANGUAGE ScopedTypeVariables #-}
 
-module Main where
+module Algorithms16RadixSort where
 
 import Control.Monad
 import Control.Monad.ST
@@ -59,5 +59,5 @@ countingSortByDigit arr expVal = runST $ do
     -- Convert to list
     forM [0 .. n - 1] $ readArray output
 
-main :: IO ()
-main = testSortingAlgorithm "Radix Sort" radixSort [100_000, 200_000, 400_000, 800_000]
+run :: IO ()
+run = testSortingAlgorithm "Radix Sort" radixSort [100_000, 200_000, 400_000, 800_000]

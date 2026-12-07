@@ -11,7 +11,7 @@ on:
       - "master"
 
 jobs:
-  clang-format:
+  c-build:
     name: Check if C code compiles and runs
     runs-on: ubuntu-latest
     steps:

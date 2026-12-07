@@ -1,6 +1,6 @@
 {-# LANGUAGE NumericUnderscores #-}
 
-module Main where
+module Algorithms11InsertionSort where
 
 import Utils
 
@@ -25,5 +25,5 @@ insertionSort (x : xs) = insert x (insertionSort xs)
         | y <= z = y : z : zs
         | otherwise = z : insert y zs
 
-main :: IO ()
-main = testSortingAlgorithm "Insertion Sort" insertionSort [10_000, 20_000, 30_000, 40_000]
+run :: IO ()
+run = testSortingAlgorithm "Insertion Sort" insertionSort [10_000, 20_000, 30_000, 40_000]

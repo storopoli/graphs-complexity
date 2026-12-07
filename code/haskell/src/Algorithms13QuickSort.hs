@@ -1,6 +1,6 @@
 {-# LANGUAGE NumericUnderscores #-}
 
-module Main where
+module Algorithms13QuickSort where
 
 import Utils
 
@@ -22,5 +22,5 @@ quickSort (pivot : xs) = quickSort smaller ++ [pivot] ++ quickSort larger
     smaller = [x | x <- xs, x <= pivot]
     larger = [x | x <- xs, x > pivot]
 
-main :: IO ()
-main = testSortingAlgorithm "Quick Sort" quickSort [100_000, 200_000, 400_000, 800_000]
+run :: IO ()
+run = testSortingAlgorithm "Quick Sort" quickSort [100_000, 200_000, 400_000, 800_000]
