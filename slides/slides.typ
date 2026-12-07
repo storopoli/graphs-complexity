@@ -367,21 +367,20 @@ includes *all edges of $G$* whose endpoints both belong to $V'$.
 
 == Isomorphism
 
-#text(size: 14pt)[
+#text(size: 13pt)[
   An isomorphism between graphs $G$ and $H$ is a bijection#footnote[
     a function that establishes a one-to-one correspondence between the elements of
     two sets.
   ]
-  $f: V(G) -> V(H)$ that preserves adjacency:
-
+  $f: V(G) -> V(H)$ preserving adjacency:
   $ forall u, v in V(G), quad (u, v) in E(G) <==> (f(u), f(v)) in E(H) $
 ]
 
-#align(horizon + center)[
+#align(center)[
   #figure(
     grid(
       columns: (1fr, 1fr),
-      gutter: 6mm,
+      gutter: 4mm,
       align: center + horizon,
       raw-render(
         ```dot
@@ -400,7 +399,7 @@ includes *all edges of $G$* whose endpoints both belong to $V'$.
           e -- a;
         }
         ```,
-        width: 55%,
+        width: 40%,
       ),
       raw-render(
         ```dot
@@ -419,10 +418,10 @@ includes *all edges of $G$* whose endpoints both belong to $V'$.
           5 -- 1;
         }
         ```,
-        width: 55%,
+        width: 40%,
       ),
     ),
-    caption: [Isomorphic graphs $G$ and $H$ under $f(a)=1, f(b)=2, f(c)=3, f(d)=4, f(e)=5$],
+    caption: [Isomorphic graphs $G$ and $H$ ($a <-> 1, dots, e <-> 5$)],
   ) <isomorphic-graphs>
 ]
 
@@ -1229,15 +1228,15 @@ between its left and right subtrees is at most 1.
 == Control Structures
 
 #align(horizon)[
-  #text(size: 13pt)[
+  #text(size: 11.5pt)[
     - *Sequential Structures*: constant complexity $O(1)$
     - *Conditional Structures*: constant complexity $O(1)$ (plus the executed branch)
     - *Simple Loop* ($n$ iterations of $O(1)$ work): linear complexity $O(n)$
     - *Nested Loop* ($n times n$ iterations of $O(1)$ work): quadratic complexity $O(n^2)$
     - *Recursion*:
-      - *Linear* ($T(n) = T(n-1) + O(1)$): linear complexity $O(n)$
-      - *Divide-and-Conquer*: depends on subproblems and per-level work (e.g., $O(log n)$ for Binary Search, $O(n log n)$ for Merge Sort)
-      - *Exponential* (e.g., naive Fibonacci): exponential complexity $O(2^n)$
+      - *Linear* ($T(n) = T(n-1) + O(1)$): $O(n)$
+      - *Divide-and-Conquer*: depends on subproblems and per-level work (e.g., $O(log n)$ Binary Search, $O(n log n)$ Merge Sort)
+      - *Exponential* (e.g., naive Fibonacci): $O(2^n)$
   ]
 ]
 

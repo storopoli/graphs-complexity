@@ -374,21 +374,20 @@ a $V'$.
 
 == Isomorfismo
 
-#text(size: 14pt)[
+#text(size: 13pt)[
   Um isomorfismo entre os grafos $G$ e $H$ é uma bijeção#footnote[
     uma função que estabelece uma correspondência biunívoca entre os elementos de
     dois conjuntos.
   ]
   $f: V(G) -> V(H)$ que preserva adjacência:
-
   $ forall u, v in V(G), quad (u, v) in E(G) <==> (f(u), f(v)) in E(H) $
 ]
 
-#align(horizon + center)[
+#align(center)[
   #figure(
     grid(
       columns: (1fr, 1fr),
-      gutter: 6mm,
+      gutter: 4mm,
       align: center + horizon,
       raw-render(
         ```dot
@@ -407,7 +406,7 @@ a $V'$.
           e -- a;
         }
         ```,
-        width: 55%,
+        width: 40%,
       ),
       raw-render(
         ```dot
@@ -426,10 +425,10 @@ a $V'$.
           5 -- 1;
         }
         ```,
-        width: 55%,
+        width: 40%,
       ),
     ),
-    caption: [Grafos isomorfos $G$ e $H$ sob $f(a)=1, f(b)=2, f(c)=3, f(d)=4, f(e)=5$],
+    caption: [Grafos isomorfos $G$ e $H$ ($a <-> 1, dots, e <-> 5$)],
   ) <isomorphic-graphs>
 ]
 
@@ -1237,15 +1236,15 @@ altura entre suas subárvores esquerda e direita for no máximo 1.
 == Estruturas de Controle
 
 #align(horizon)[
-  #text(size: 13pt)[
+  #text(size: 11.5pt)[
     - *Estruturas Sequenciais*: complexidade constante $O(1)$
     - *Estruturas Condicionais*: complexidade constante $O(1)$ (mais o ramo executado)
     - *_Loop_ Simples* ($n$ iterações de custo $O(1)$): complexidade linear $O(n)$
     - *_Loop_ Aninhado* ($n times n$ iterações de custo $O(1)$): complexidade quadrática $O(n^2)$
     - *Recursão*:
-      - *Linear* ($T(n) = T(n-1) + O(1)$): complexidade linear $O(n)$
-      - *Divisão e conquista*: depende dos subproblemas e do trabalho por nível (ex.: $O(log n)$ na Busca Binária, $O(n log n)$ no _Merge Sort_)
-      - *Exponencial* (ex.: Fibonacci ingênuo): complexidade exponencial $O(2^n)$
+      - *Linear* ($T(n) = T(n-1) + O(1)$): $O(n)$
+      - *Divisão e conquista*: depende dos subproblemas e do trabalho por nível (ex.: $O(log n)$ Busca Binária, $O(n log n)$ _Merge Sort_)
+      - *Exponencial* (ex.: Fibonacci ingênuo): $O(2^n)$
   ]
 ]
 
