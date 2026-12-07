@@ -1,4 +1,4 @@
-module Main where
+module Algorithms04Knapsack where
 
 {- | Solve the 0/1 Knapsack problem using brute force.
 Time complexity: O(2^n)
@@ -24,8 +24,8 @@ knapsack w weights values n
     includeItem = values !! (n - 1) + knapsack (w - weights !! (n - 1)) weights values (n - 1)
     excludeItem = knapsack w weights values (n - 1)
 
-main :: IO ()
-main = do
+run :: IO ()
+run = do
     let values = [60, 100, 120] -- Values of the items
     let weights = [10, 20, 30] -- Weights of the items
     let w = 50 -- Maximum capacity of the knapsack

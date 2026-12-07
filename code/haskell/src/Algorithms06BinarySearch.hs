@@ -1,6 +1,6 @@
 {-# LANGUAGE NumericUnderscores #-}
 
-module Main where
+module Algorithms06BinarySearch where
 
 import Data.Array (Array, bounds, listArray, (!))
 import System.CPUTime
@@ -38,8 +38,8 @@ timeAction action = do
     let time = fromIntegral (end - start) / 1e12
     return (result, time)
 
-main :: IO ()
-main = do
+run :: IO ()
+run = do
     let nValues = [1_000_000, 2_000_000, 4_000_000, 8_000_000, 16_000_000]
 
     mapM_ testBinarySearch nValues

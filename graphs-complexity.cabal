@@ -1,0 +1,166 @@
+cabal-version:   3.0
+name:            graphs-complexity
+version:         2.0.0.0
+synopsis:        Graph Theory and Computational Complexity
+description:
+  Haskell algorithm implementations for the Graph Theory and Computational Complexity course.
+homepage:        https://github.com/storopoli/graphs-complexity
+bug-reports:     https://github.com/storopoli/graphs-complexity/issues
+license:         CC0-1.0
+license-file:    LICENSE
+author:          Jose Storopoli
+maintainer:      jose@storopoli.com
+category:        Math
+build-type:      Simple
+extra-doc-files:
+  CHANGELOG.md
+  README-pt.md
+  README.md
+
+source-repository head
+  type:     git
+  location: https://github.com/storopoli/graphs-complexity
+
+common warnings
+  ghc-options:      -Wall
+  default-language: Haskell2010
+
+common exe-opts
+  import:        warnings
+  ghc-options:
+    -threaded
+    -rtsopts
+    -with-rtsopts=-N
+  build-depends:
+    , base              >= 4.18 && < 5
+    , graphs-complexity
+
+library
+  import:          warnings
+  hs-source-dirs:  code/haskell/src
+  exposed-modules:
+    Algorithms01EulerianPath
+    Algorithms01HamiltonianCycle
+    Algorithms02TreeDetection
+    Algorithms03SubsetSum
+    Algorithms04Knapsack
+    Algorithms05LinearSearch
+    Algorithms06BinarySearch
+    Algorithms07BfsSearch
+    Algorithms08DfsSearch
+    Algorithms09BubbleSort
+    Algorithms10SelectionSort
+    Algorithms11InsertionSort
+    Algorithms12MergeSort
+    Algorithms13QuickSort
+    Algorithms14HeapSort
+    Algorithms15CountingSort
+    Algorithms16RadixSort
+    Algorithms17RecursionPalindrome
+    Algorithms18DivideAndConquerPower
+    Utils
+  build-depends:
+    , array      >= 0.5 && < 0.6
+    , base       >= 4.18 && < 5
+    , containers >= 0.6 && < 0.9
+    , random     >= 1.2 && < 1.4
+
+executable graphs-complexity
+  import:         exe-opts
+  main-is:        Main.hs
+  hs-source-dirs: code/haskell/app
+
+executable algorithms-01-eulerian-path
+  import:         exe-opts
+  main-is:        Main01EulerianPath.hs
+  hs-source-dirs: code/haskell/exe
+
+executable algorithms-01-hamiltonian-cycle
+  import:         exe-opts
+  main-is:        Main01HamiltonianCycle.hs
+  hs-source-dirs: code/haskell/exe
+
+executable algorithms-02-tree-detection
+  import:         exe-opts
+  main-is:        Main02TreeDetection.hs
+  hs-source-dirs: code/haskell/exe
+
+executable algorithms-03-subset-sum
+  import:         exe-opts
+  main-is:        Main03SubsetSum.hs
+  hs-source-dirs: code/haskell/exe
+
+executable algorithms-04-knapsack
+  import:         exe-opts
+  main-is:        Main04Knapsack.hs
+  hs-source-dirs: code/haskell/exe
+
+executable algorithms-05-linear-search
+  import:         exe-opts
+  main-is:        Main05LinearSearch.hs
+  hs-source-dirs: code/haskell/exe
+
+executable algorithms-06-binary-search
+  import:         exe-opts
+  main-is:        Main06BinarySearch.hs
+  hs-source-dirs: code/haskell/exe
+
+executable algorithms-07-bfs-search
+  import:         exe-opts
+  main-is:        Main07BfsSearch.hs
+  hs-source-dirs: code/haskell/exe
+
+executable algorithms-08-dfs-search
+  import:         exe-opts
+  main-is:        Main08DfsSearch.hs
+  hs-source-dirs: code/haskell/exe
+
+executable algorithms-09-bubble-sort
+  import:         exe-opts
+  main-is:        Main09BubbleSort.hs
+  hs-source-dirs: code/haskell/exe
+
+executable algorithms-10-selection-sort
+  import:         exe-opts
+  main-is:        Main10SelectionSort.hs
+  hs-source-dirs: code/haskell/exe
+
+executable algorithms-11-insertion-sort
+  import:         exe-opts
+  main-is:        Main11InsertionSort.hs
+  hs-source-dirs: code/haskell/exe
+
+executable algorithms-12-merge-sort
+  import:         exe-opts
+  main-is:        Main12MergeSort.hs
+  hs-source-dirs: code/haskell/exe
+
+executable algorithms-13-quick-sort
+  import:         exe-opts
+  main-is:        Main13QuickSort.hs
+  hs-source-dirs: code/haskell/exe
+
+executable algorithms-14-heap-sort
+  import:         exe-opts
+  main-is:        Main14HeapSort.hs
+  hs-source-dirs: code/haskell/exe
+
+executable algorithms-15-counting-sort
+  import:         exe-opts
+  main-is:        Main15CountingSort.hs
+  hs-source-dirs: code/haskell/exe
+
+executable algorithms-16-radix-sort
+  import:         exe-opts
+  main-is:        Main16RadixSort.hs
+  hs-source-dirs: code/haskell/exe
+
+executable algorithms-17-recursion-palindrome
+  import:         exe-opts
+  main-is:        Main17RecursionPalindrome.hs
+  hs-source-dirs: code/haskell/exe
+
+executable algorithms-18-divide-and-conquer-power
+  import:         exe-opts
+  main-is:        Main18DivideAndConquerPower.hs
+  hs-source-dirs: code/haskell/exe

@@ -1,4 +1,4 @@
-module Main where
+module Algorithms03SubsetSum where
 
 import Data.Bits (shiftL, (.&.))
 
@@ -24,8 +24,8 @@ subsetSum set target = any hasTarget [0 .. numSubsets - 1]
     filterByBitMask :: Int -> [Int] -> [Int]
     filterByBitMask mask xs = [x | (j, x) <- zip [0 ..] xs, mask .&. shiftL 1 j /= 0]
 
-main :: IO ()
-main = do
+run :: IO ()
+run = do
     let set = [1, 2, 3, 4, 5]
     let target = 9
 

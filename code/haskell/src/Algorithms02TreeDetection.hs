@@ -1,4 +1,4 @@
-module Main where
+module Algorithms02TreeDetection where
 
 import Data.Array
 import qualified Data.Set as Set
@@ -91,8 +91,8 @@ testCase (matrix, name) = do
     putStrLn $ "Is Tree? " ++ if result then "1" else "0"
     putStrLn ""
 
-main :: IO ()
-main = do
+run :: IO ()
+run = do
     putStrLn "Tree Detection Algorithm"
     putStrLn "========================"
     mapM_ testCase testCases

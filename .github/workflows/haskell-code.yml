@@ -11,7 +11,7 @@ on:
       - "master"
 
 jobs:
-  stack-build:
+  cabal-build:
     name: Check if Haskell code compiles and runs
     runs-on: ubuntu-latest
     steps:
@@ -19,23 +19,27 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Setup Haskell
+        id: setup-haskell
         uses: haskell-actions/setup@v2
         with:
-          enable-stack: true
-          stack-version: "latest"
+          ghc-version: "9.10"
+          cabal-version: "latest"
 
       - name: Setup just
         uses: extractions/setup-just@v4
 
-      - name: Cache Stack dependencies
+      - name: Cache Cabal dependencies
         uses: actions/cache@v5
         with:
           path: |
-            ~/.stack
-            .stack-work
-          key: ${{ runner.os }}-stack-${{ hashFiles('**/stack.yaml.lock') }}
+            ${{ steps.setup-haskell.outputs.cabal-store }}
+            dist-newstyle
+          key: ${{ runner.os }}-ghc-${{ steps.setup-haskell.outputs.ghc-version }}-cabal-${{ hashFiles('**/*.cabal') }}
           restore-keys: |
-            ${{ runner.os }}-stack-
+            ${{ runner.os }}-ghc-${{ steps.setup-haskell.outputs.ghc-version }}-cabal-
+
+      - name: Update Cabal package index
+        run: cabal update
 
       - name: Build and run all Haskell algorithms
         run: just hr

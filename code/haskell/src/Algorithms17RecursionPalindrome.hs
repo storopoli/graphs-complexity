@@ -1,4 +1,4 @@
-module Main where
+module Algorithms17RecursionPalindrome where
 
 import Data.Array (Array, listArray, (!))
 
@@ -48,8 +48,8 @@ testString str = do
     putStrLn $ "Pattern match result: " ++ if isPalindrome str then "It's a palindrome." else "It's not a palindrome."
     putStrLn ""
 
-main :: IO ()
-main = do
+run :: IO ()
+run = do
     putStrLn "Palindrome Checker - Recursion vs Pattern Matching"
     putStrLn "=================================================="
     mapM_ testString testStrings

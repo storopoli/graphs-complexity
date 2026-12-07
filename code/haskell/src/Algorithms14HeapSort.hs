@@ -1,7 +1,7 @@
 {-# LANGUAGE NumericUnderscores #-}
 {-# LANGUAGE ScopedTypeVariables #-}
 
-module Main where
+module Algorithms14HeapSort where
 
 import Control.Monad (forM, forM_)
 import Control.Monad.ST (ST, runST)
@@ -50,5 +50,5 @@ heapSort list = runST $ do
         return top
     return (reverse result)
 
-main :: IO ()
-main = testSortingAlgorithm "Heap Sort" heapSort [100_000, 200_000, 400_000, 800_000]
+run :: IO ()
+run = testSortingAlgorithm "Heap Sort" heapSort [100_000, 200_000, 400_000, 800_000]

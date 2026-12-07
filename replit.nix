@@ -4,6 +4,6 @@
     just
     zig
     ghc
-    stack
+    cabal-install
   ];
 }

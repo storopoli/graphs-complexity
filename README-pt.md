@@ -4,8 +4,8 @@
 [![C code](https://img.shields.io/badge/code-C-blue)](./code/c)
 [![Haskell code](https://img.shields.io/badge/code-Haskell-purple)](./code/haskell)
 [![Zig code](https://img.shields.io/badge/code-Zig-orange)](./code/zig)
-[![Rodar no Repl.it](https://repl.it/badge/github/storopoli/grafos-complexidade)](https://repl.it/github/storopoli/grafos-complexidade)
-[![Abrir no Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/#https://github.com/storopoli/grafos-complexidade)
+[![Rodar no Replit](https://replit.com/badge/github/storopoli/graphs-complexity)](https://replit.com/github/storopoli/graphs-complexity)
+[![Abrir no Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/#https://github.com/storopoli/graphs-complexity)
 
 > [!NOTE]
 >
@@ -26,7 +26,7 @@
 1. Grafos, Caminhos e Ciclos;
 1. Árvores;
 1. Complexidade Computacional;
-1. Problemas P, NP-Completo, e NP-Difícil.
+1. Problemas P, NP-Completo, e NP-Difícil;
 1. Análise de Algoritmos;
 1. Algoritmos de Busca e Ordenação;
 1. Recursividade;
@@ -39,13 +39,14 @@
 A principal linguagem de programação usada para os exemplos é C.
 Também há exemplos em [Haskell](https://www.haskell.org)
 e em [Zig](https://ziglang.org).
-Confira-os nos diretórios `code/c/`, `code/haskell`, e `code/zig/`, respectivamente.
+Confira-os nos diretórios `code/c/`, `code/haskell/`, e `code/zig/`, respectivamente.
 
 ## Dependências
 
 - Compilador C/C++;
-- (Opcional) [compilador GHC para Haskell](https://www.haskell.org/ghc/);
-- (Opcional) [compilador Zig](https://ziglang.org); e
+- (Opcional) [GHC](https://www.haskell.org/ghc/) e [Cabal](https://www.haskell.org/cabal/) para Haskell;
+- (Opcional) [compilador Zig](https://ziglang.org);
+- (Opcional) executor de comandos [`just`](https://just.systems); e
 - [`typst`](https://typst.app) para os slides.
 
 Os slides são gerados usando [Typst](https://typst.app) com GitHub Actions

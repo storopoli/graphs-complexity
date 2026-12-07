@@ -1,4 +1,4 @@
-module Main where
+module Algorithms01EulerianPath where
 
 import qualified Data.Map as Map
 import qualified Data.Set as Set
@@ -147,8 +147,8 @@ testCase (matrix, name) = do
         else putStrLn $ concatMap (\v -> show v ++ " -> ") path
     putStrLn ""
 
-main :: IO ()
-main = do
+run :: IO ()
+run = do
     putStrLn "Eulerian Path Finder"
     putStrLn "===================="
     mapM_ testCase testCases

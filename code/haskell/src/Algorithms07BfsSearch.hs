@@ -1,6 +1,6 @@
 {-# LANGUAGE NumericUnderscores #-}
 
-module Main where
+module Algorithms07BfsSearch where
 
 import qualified Data.Map as Map
 import Data.Maybe (fromMaybe)
@@ -27,5 +27,5 @@ bfs graph startVertex = bfsHelper (Seq.singleton startVertex) Set.empty
                         newQueue = foldl (Seq.|>) rest unvisitedNeighbors
                      in bfsHelper newQueue newVisited
 
-main :: IO ()
-main = testGraphAlgorithm "BFS" bfs [1_000, 5_000, 10_000, 20_000, 30_000]
+run :: IO ()
+run = testGraphAlgorithm "BFS" bfs [1_000, 5_000, 10_000, 20_000, 30_000]
