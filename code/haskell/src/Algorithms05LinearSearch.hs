@@ -1,47 +1,42 @@
+{-# LANGUAGE BangPatterns #-}
 {-# LANGUAGE NumericUnderscores #-}
 
 module Algorithms05LinearSearch where
 
-import System.CPUTime
+import Control.Exception (evaluate)
+import Data.Array.Unboxed (UArray, bounds, listArray, (!))
 import Text.Printf
+import Utils (timePure)
 
-{- | Perform linear search on a list.
+{- | Perform linear search on an unboxed array.
 Time complexity: O(n)
 Space complexity: O(1)
 -}
 linearSearch ::
-    -- | List to search in
-    [Int] ->
+    -- | Array to search in
+    UArray Int Int ->
     -- | Target value to search for
     Int ->
     -- | If found, Just index; otherwise, Nothing
     Maybe Int
-linearSearch xs target = linearSearchHelper xs target 0
+linearSearch arr target = go left
   where
-    linearSearchHelper [] _ _ = Nothing
-    linearSearchHelper (y : ys) x idx
-        | y == x = Just idx
-        | otherwise = linearSearchHelper ys x (idx + 1)
+    (left, right) = bounds arr
 
--- | Measure execution time of an action in seconds.
-timeAction :: IO a -> IO (a, Double)
-timeAction action = do
-    start <- getCPUTime
-    result <- action
-    end <- getCPUTime
-    let time = fromIntegral (end - start) / 1e12
-    return (result, time)
+    go !i
+        | i > right = Nothing
+        | arr ! i == target = Just i
+        | otherwise = go (i + 1)
 
 run :: IO ()
 run = do
     let nValues = [1_000_000, 2_000_000, 4_000_000, 8_000_000, 16_000_000]
-
     mapM_ testLinearSearch nValues
   where
     testLinearSearch n = do
-        let arr = [0 .. n - 1] -- Sequential elements
+        arr <- evaluate (listArray (0, n - 1) [0 .. n - 1] :: UArray Int Int)
         let target = n - 1 -- Worst case: target at the end
-        (result, timeSpent) <- timeAction $ return (linearSearch arr target)
+        (result, timeSpent) <- timePure (linearSearch arr target)
 
         printf "Linear Search with N = %d\n" n
         case result of

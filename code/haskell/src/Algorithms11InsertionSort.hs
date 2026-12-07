@@ -5,8 +5,9 @@ module Algorithms11InsertionSort where
 import Utils
 
 {- | Perform Insertion Sort on a list.
-Time complexity: O(n²)
-Space complexity: O(1)
+Best case time complexity: O(n) (already sorted)
+Average / worst case time complexity: O(n²)
+Space complexity: O(n) due to immutable list allocation and recursion stack
 -}
 insertionSort ::
     (Ord a) =>

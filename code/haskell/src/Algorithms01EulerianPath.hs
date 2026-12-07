@@ -1,5 +1,6 @@
 module Algorithms01EulerianPath where
 
+import Data.List (intercalate)
 import qualified Data.Map as Map
 import qualified Data.Set as Set
 
@@ -24,9 +25,7 @@ degree graph vertex =
 -- | Check if edge exists and remove it
 removeEdge :: EdgeGraph -> Int -> Int -> EdgeGraph
 removeEdge graph u v =
-    let graph' = updateVertex u v graph
-        graph'' = updateVertex v u graph'
-     in graph''
+    updateVertex v u (updateVertex u v graph)
   where
     updateVertex from to =
         Map.adjust (Map.update (\count -> if count > 1 then Just (count - 1) else Nothing) to) from
@@ -34,74 +33,64 @@ removeEdge graph u v =
 -- | Find any neighbor of a vertex
 findNeighbor :: EdgeGraph -> Int -> Maybe Int
 findNeighbor graph vertex =
-    case Map.lookup vertex graph of
-        Nothing -> Nothing
-        Just neighbors ->
-            case Map.toList neighbors of
-                [] -> Nothing
-                (neighbor, _) : _ -> Just neighbor
+    Map.lookup vertex graph >>= fmap fst . Map.lookupMin
 
-{- | Find Eulerian path in a graph.
-Time complexity: O(E) where E is number of edges
+{- | Find Eulerian path or circuit in an undirected graph using Hierholzer's algorithm.
+Time complexity: O((V + E) log V) using Data.Map
 Space complexity: O(V + E)
 -}
 findEulerianPath :: EdgeGraph -> [Int]
 findEulerianPath graph
+    | null nonZeroVertices = []
     | not (hasEulerianPath graph) = []
     | otherwise = hierholzersAlgorithm graph startVertex
   where
     vertices = Map.keys graph
-    oddDegreeVertices = filter (\v -> degree graph v `mod` 2 == 1) vertices
+    nonZeroVertices = filter (\v -> degree graph v > 0) vertices
+    oddDegreeVertices = filter (\v -> degree graph v `mod` 2 == 1) nonZeroVertices
     startVertex = case oddDegreeVertices of
-        [] -> case vertices of
-            [] -> 0 -- Empty graph
-            (v : _) -> v -- Eulerian cycle - start anywhere
-        (v : _) -> v -- Eulerian path - start at odd degree vertex
+        (v : _) -> v -- Eulerian path - start at an odd-degree vertex
+        [] -> case nonZeroVertices of
+            (v : _) -> v -- Eulerian circuit - start at a vertex with edges
+            [] -> 0
 
--- | Check if graph has Eulerian path (0 or 2 vertices with odd degree)
+-- | Check if graph has Eulerian path (0 or 2 vertices with odd degree and connected non-isolated vertices)
 hasEulerianPath :: EdgeGraph -> Bool
 hasEulerianPath graph =
     let vertices = Map.keys graph
-        oddDegreeCount = length $ filter (\v -> degree graph v `mod` 2 == 1) vertices
-     in (oddDegreeCount == 0 || oddDegreeCount == 2) && isConnectedForEuler graph
+        nonZeroVertices = filter (\v -> degree graph v > 0) vertices
+        oddDegreeCount = length $ filter (\v -> degree graph v `mod` 2 == 1) nonZeroVertices
+     in not (null nonZeroVertices)
+            && (oddDegreeCount == 0 || oddDegreeCount == 2)
+            && isConnectedForEuler graph nonZeroVertices
 
 -- | Check if all non-zero-degree vertices belong to a single connected component
-isConnectedForEuler :: EdgeGraph -> Bool
-isConnectedForEuler graph =
-    case nonZeroVertices of
-        [] -> True
-        (start : _) ->
-            let visited = dfs Set.empty [start]
-             in visited == Set.fromList nonZeroVertices
+isConnectedForEuler :: EdgeGraph -> [Int] -> Bool
+isConnectedForEuler _ [] = False
+isConnectedForEuler graph nonZeroVertices@(start : _) =
+    dfs Set.empty [start] == Set.fromList nonZeroVertices
   where
-    vertices = Map.keys graph
-    nonZeroVertices = filter (\v -> degree graph v > 0) vertices
-
     dfs visited [] = visited
     dfs visited (current : stack)
         | current `Set.member` visited = dfs visited stack
         | otherwise =
             let visited' = Set.insert current visited
                 neighbors = maybe [] Map.keys (Map.lookup current graph)
-                next = filter (\v -> degree graph v > 0) neighbors
-             in dfs visited' (next ++ stack)
+             in dfs visited' (neighbors ++ stack)
 
--- | Hierholzer's algorithm for finding Eulerian path
+-- | Hierholzer's algorithm for finding an Eulerian path in forward order
 hierholzersAlgorithm :: EdgeGraph -> Int -> [Int]
-hierholzersAlgorithm graph start = reverse $ findPath graph [start] []
+hierholzersAlgorithm graph start = findPath graph [start] []
   where
-    findPath g stack path
-        | null stack = path
-        | otherwise =
-            case stack of
-                [] -> path -- Should not happen due to null check
-                (current : rest) -> case findNeighbor g current of
-                    Nothing -> findPath g rest (current : path)
-                    Just neighbor ->
-                        let g' = removeEdge g current neighbor
-                         in findPath g' (neighbor : stack) path
+    findPath _ [] path = path
+    findPath g stack@(current : rest) path =
+        case findNeighbor g current of
+            Nothing -> findPath g rest (current : path)
+            Just neighbor ->
+                let g' = removeEdge g current neighbor
+                 in findPath g' (neighbor : stack) path
 
--- | Test cases from the C implementation
+-- | Test cases matching the C and Zig implementations
 testCases :: [([[Int]], String)]
 testCases =
     [
@@ -119,8 +108,8 @@ testCases =
             [ [0, 1, 0, 1, 1]
             , [1, 0, 1, 0, 1]
             , [0, 1, 0, 1, 1]
-            , [1, 1, 1, 0, 0]
             , [1, 0, 1, 0, 0]
+            , [1, 1, 1, 0, 0]
             ]
         , "Test Case 2"
         )
@@ -134,6 +123,26 @@ testCases =
             ]
         , "Test Case 3"
         )
+    ,
+        (
+            [ [0, 0, 0, 0, 0]
+            , [0, 0, 1, 1, 0]
+            , [0, 1, 0, 1, 0]
+            , [0, 1, 1, 0, 0]
+            , [0, 0, 0, 0, 0]
+            ]
+        , "Test Case 4"
+        )
+    ,
+        (
+            [ [0, 1, 0, 0, 0]
+            , [1, 0, 0, 0, 0]
+            , [0, 0, 0, 1, 1]
+            , [0, 0, 1, 0, 1]
+            , [0, 0, 1, 1, 0]
+            ]
+        , "Test Case 5"
+        )
     ]
 
 -- | Test a single case
@@ -144,7 +153,7 @@ testCase (matrix, name) = do
     let path = findEulerianPath graph
     if null path
         then putStrLn "No Solution"
-        else putStrLn $ concatMap (\v -> show v ++ " -> ") path
+        else putStrLn $ intercalate " -> " (map show path)
     putStrLn ""
 
 run :: IO ()

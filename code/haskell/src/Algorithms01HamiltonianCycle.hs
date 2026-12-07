@@ -1,65 +1,50 @@
 module Algorithms01HamiltonianCycle where
 
-import Data.Array
+import Data.Array (Array, bounds, listArray, (!))
+import qualified Data.IntSet as IntSet
 
 -- | Graph represented as adjacency matrix
 type AdjMatrix = Array (Int, Int) Int
 
--- | Create adjacency matrix from list of lists
+-- | Create adjacency matrix from list of lists in O(N^2) time
 createAdjMatrix :: [[Int]] -> AdjMatrix
 createAdjMatrix matrix =
     let n = length matrix
-     in array
-            ((0, 0), (n - 1, n - 1))
-            [((i, j), (matrix !! i) !! j) | i <- [0 .. n - 1], j <- [0 .. n - 1]]
+     in listArray ((0, 0), (n - 1, n - 1)) (concat matrix)
 
 -- | Get number of vertices in the graph
 graphSize :: AdjMatrix -> Int
-graphSize arr = let ((_, _), (n, _)) = bounds arr in n + 1
+graphSize arr =
+    let ((r0, _), (r1, _)) = bounds arr
+     in if r1 < r0 then 0 else r1 - r0 + 1
 
 {- | Find Hamiltonian cycle using backtracking.
 Time complexity: O(N!)
 Space complexity: O(N)
 -}
 findHamiltonianCycle :: AdjMatrix -> Maybe [Int]
-findHamiltonianCycle graph =
-    let n = graphSize graph
-        path = replicate n (-1)
-     in case path of
-            [] -> Nothing -- Empty graph
-            (_ : rest) -> hamiltonianUtil graph (0 : rest) 1 n
-
--- | Utility function for backtracking
-hamiltonianUtil :: AdjMatrix -> [Int] -> Int -> Int -> Maybe [Int]
-hamiltonianUtil graph path pos n
-    | pos == n =
-        -- Check if last vertex connects to first vertex
-        case path of
-            [] -> Nothing -- Should not happen
-            (firstVertex : _) ->
-                if graph ! (path !! (n - 1), firstVertex) == 1
-                    then Just path
-                    else Nothing
-    | otherwise =
-        -- Try each vertex as next candidate
-        tryVertices [1 .. n - 1] path pos
+findHamiltonianCycle graph
+    | n < 3 = Nothing
+    | otherwise = reverse <$> hamiltonianUtil [0] (IntSet.singleton 0) 1
   where
-    tryVertices [] _ _ = Nothing
-    tryVertices (v : vs) currentPath currentPos
-        | isSafe v currentPath currentPos =
-            case hamiltonianUtil graph newPath (currentPos + 1) n of
-                Just result -> Just result
-                Nothing -> tryVertices vs currentPath currentPos
-        | otherwise = tryVertices vs currentPath currentPos
-      where
-        newPath = take currentPos currentPath ++ [v] ++ drop (currentPos + 1) currentPath
+    n = graphSize graph
 
-        isSafe vertex pathSoFar position =
-            -- Check if vertex is adjacent to previous vertex
-            graph ! (pathSoFar !! (position - 1), vertex) == 1
-                &&
-                -- Check if vertex is not already in path
-                vertex `notElem` take position pathSoFar
+    hamiltonianUtil :: [Int] -> IntSet.IntSet -> Int -> Maybe [Int]
+    hamiltonianUtil [] _ _ = Nothing
+    hamiltonianUtil revPath@(prev : _) visited pos
+        | pos == n =
+            if graph ! (prev, 0) == 1
+                then Just revPath
+                else Nothing
+        | otherwise = tryVertices [1 .. n - 1]
+      where
+        tryVertices [] = Nothing
+        tryVertices (v : vs)
+            | graph ! (prev, v) == 1 && v `IntSet.notMember` visited =
+                case hamiltonianUtil (v : revPath) (IntSet.insert v visited) (pos + 1) of
+                    Just result -> Just result
+                    Nothing -> tryVertices vs
+            | otherwise = tryVertices vs
 
 -- | Test cases from C implementation
 testCases :: [([[Int]], String)]
@@ -94,12 +79,10 @@ testCase (matrix, name) = do
     case findHamiltonianCycle graph of
         Nothing -> putStrLn "Solution does not exist"
         Just hamiltonianPath -> do
-            putStr "Solution Exists: "
-            mapM_ (\v -> putStr $ show v ++ " ") hamiltonianPath
-            case hamiltonianPath of
-                [] -> return () -- Should not happen
-                (firstVertex : _) -> putStr $ show firstVertex ++ " " -- Complete the cycle
-            putStrLn ""
+            let cycleNodes = case hamiltonianPath of
+                    [] -> []
+                    (firstVertex : _) -> hamiltonianPath ++ [firstVertex]
+            putStrLn $ "Solution Exists: " ++ unwords (map show cycleNodes)
     putStrLn ""
 
 run :: IO ()

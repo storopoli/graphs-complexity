@@ -2,12 +2,13 @@
 
 module Algorithms13QuickSort where
 
+import Data.List (partition)
 import Utils
 
-{- | Perform Quick Sort on a list.
+{- | Perform Quick Sort on a list using single-pass partitioning and an accumulator.
 Average time complexity: O(n log n)
 Worst case time complexity: O(n²)
-Space complexity: O(log n) due to recursion
+Space complexity: O(n) due to immutable list partitioning
 -}
 quickSort ::
     (Ord a) =>
@@ -15,12 +16,13 @@ quickSort ::
     [a] ->
     -- | The sorted list
     [a]
-quickSort [] = []
-quickSort [x] = [x]
-quickSort (pivot : xs) = quickSort smaller ++ [pivot] ++ quickSort larger
+quickSort ys = go ys []
   where
-    smaller = [x | x <- xs, x <= pivot]
-    larger = [x | x <- xs, x > pivot]
+    go [] acc = acc
+    go [x] acc = x : acc
+    go (pivot : xs) acc = go smaller (pivot : go larger acc)
+      where
+        (smaller, larger) = partition (<= pivot) xs
 
 run :: IO ()
 run = testSortingAlgorithm "Quick Sort" quickSort [100_000, 200_000, 400_000, 800_000]
