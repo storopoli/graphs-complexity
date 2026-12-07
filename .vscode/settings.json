@@ -1,5 +1,0 @@
-{
-  "editor.formatOnSave": true,
-  "haskell.formattingProvider": "fourmolu",
-  "tinymist.formatterMode": "typstyle"
-}
