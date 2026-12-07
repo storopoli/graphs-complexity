@@ -1,20 +1,6 @@
 const std = @import("std");
 const print = std.debug.print;
 
-/// Function to find the maximum of two integers.
-///
-/// # Parameters
-///
-/// - `a`: The first integer.
-/// - `b`: The second integer.
-///
-/// # Returns
-///
-/// The maximum of the two integers.
-fn max(a: i32, b: i32) i32 {
-    return if (a > b) a else b;
-}
-
 /// Recursive function to solve the 0/1 Knapsack problem using brute force.
 ///
 /// # Parameters
@@ -28,8 +14,8 @@ fn max(a: i32, b: i32) i32 {
 ///
 /// The maximum value that can be obtained with the given capacity.
 fn knapsack(W: i32, weights: []const i32, values: []const i32, n: usize) i32 {
-    // Base case: no items left or no capacity left
-    if (n == 0 or W == 0) {
+    // Base case: no items left or invalid capacity
+    if (n == 0 or W < 0) {
         return 0;
     }
 
@@ -40,7 +26,7 @@ fn knapsack(W: i32, weights: []const i32, values: []const i32, n: usize) i32 {
         // Return the maximum of two cases:
         // 1. nth item included
         // 2. nth item not included
-        return max(
+        return @max(
             values[n - 1] + knapsack(W - weights[n - 1], weights, values, n - 1),
             knapsack(W, weights, values, n - 1),
         );

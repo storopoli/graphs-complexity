@@ -2,7 +2,6 @@ const std = @import("std");
 const print = std.debug.print;
 const time = std.time;
 const Timestamp = std.Io.Timestamp;
-const allocator = std.heap.page_allocator;
 const Random = std.Random;
 const mem = std.mem;
 
@@ -13,16 +12,13 @@ const mem = std.mem;
 /// - `arr`: The array to sort.
 fn heapSort(arr: []usize) void {
     const n = arr.len;
-
-    if (n <= 1) {
-        return;
-    }
+    if (n <= 1) return;
 
     // Build a maxheap (rearrange array)
-    var i = @divFloor(n, 2) - 1;
-    while (i >= 0) : (i -= 1) {
+    var i: usize = n / 2;
+    while (i > 0) {
+        i -= 1;
         heapify(arr, n, i);
-        if (i == 0) break;
     }
 
     // One by one extract elements from heap
@@ -73,8 +69,10 @@ fn heapify(arr: []usize, n: usize, i: usize) void {
 /// # Parameters
 ///
 /// - `arr`: The array to check.
-fn isSorted(arr: []usize) bool {
+fn isSorted(arr: []const usize) bool {
     const n = arr.len;
+    if (n <= 1) return true;
+
     for (0..n - 1) |i| {
         if (arr[i] > arr[i + 1]) {
             return false;
@@ -83,23 +81,24 @@ fn isSorted(arr: []usize) bool {
     return true;
 }
 
-/// Main function to demonstrate Insertion Sort and measure execution time.
+/// Main function to demonstrate Heap Sort and measure execution time.
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
-    const N_values = [_]usize{ 10_000, 20_000, 30_000, 40_000 };
-
-    // Seed the random number generator
-    var rng = Random.DefaultPrng.init(123); // Xoshiro256 is good enough
+    const allocator = init.gpa;
+    const N_values = [_]usize{ 100_000, 200_000, 400_000, 800_000 };
 
     for (N_values) |N| {
+        // Seed the random number generator per test for reproducibility
+        var rng = Random.DefaultPrng.init(123);
+        const rand = rng.random();
+
         // Allocate memory for the array
-        var arr = try allocator.alloc(usize, N);
+        const arr = try allocator.alloc(usize, N);
         defer allocator.free(arr);
 
         // Fill the array with random integers
         for (0..N) |i| {
-            const random_value: usize = rng.next() % N;
-            arr[i] = random_value;
+            arr[i] = rand.uintLessThan(usize, N);
         }
 
         // Measure the start time
@@ -119,7 +118,7 @@ pub fn main(init: std.process.Init) !void {
         const is_sorted = isSorted(arr);
 
         // Print the result and time
-        print("Insertion Sort with N = {d}\n", .{N});
+        print("Heap Sort with N = {d}\n", .{N});
         if (is_sorted) {
             print("Array is sorted.\n", .{});
         } else {

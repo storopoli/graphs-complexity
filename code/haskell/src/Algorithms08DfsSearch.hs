@@ -2,25 +2,30 @@
 
 module Algorithms08DfsSearch where
 
+import qualified Data.List as List
 import qualified Data.Map as Map
 import Data.Maybe (fromMaybe)
 import qualified Data.Set as Set
 import Utils
 
-{- | Depth-First Search algorithm.
-Time complexity: O(V + E)
+{- | Iterative Depth-First Search algorithm using an explicit stack.
+Time complexity: O((V + E) log V) using Data.Map / Data.Set
 Space complexity: O(V)
 -}
 dfs :: Graph -> Int -> Set.Set Int
-dfs graph startVertex = dfsHelper startVertex Set.empty
+dfs graph startVertex
+    | Map.notMember startVertex graph = Set.empty
+    | otherwise = dfsHelper [startVertex] (Set.singleton startVertex)
   where
-    dfsHelper current visited
-        | current `Set.member` visited = visited
-        | otherwise =
-            let newVisited = Set.insert current visited
-                neighbors = fromMaybe [] (Map.lookup current graph)
-                unvisitedNeighbors = filter (`Set.notMember` newVisited) neighbors
-             in foldr dfsHelper newVisited unvisitedNeighbors
+    dfsHelper [] visited = visited
+    dfsHelper (current : stack) visited =
+        let neighbors = fromMaybe [] (Map.lookup current graph)
+            (newStack, newVisited) = List.foldl' pushIfUnvisited (stack, visited) neighbors
+         in dfsHelper newStack newVisited
+
+    pushIfUnvisited (stk, vis) neighbor
+        | neighbor `Set.member` vis = (stk, vis)
+        | otherwise = (neighbor : stk, Set.insert neighbor vis)
 
 run :: IO ()
-run = testGraphAlgorithm "DFS" dfs [1_000, 5_000, 10_000, 20_000, 30_000]
+run = testGraphAlgorithm "DFS" dfs [1_000, 5_000, 10_000, 20_000, 50_000]

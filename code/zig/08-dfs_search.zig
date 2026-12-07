@@ -2,10 +2,7 @@ const std = @import("std");
 const print = std.debug.print;
 const time = std.time;
 const Timestamp = std.Io.Timestamp;
-const allocator = std.heap.page_allocator;
 const Allocator = std.mem.Allocator;
-
-const MAX_NODES: usize = 50_000; // Adjust as needed
 
 /// Node structure for adjacency list
 const Node = struct {
@@ -16,12 +13,11 @@ const Node = struct {
 /// Graph structure
 const Graph = struct {
     numVertices: usize,
-    adjLists: []?*Node, // Array of optional pointers to Nodes
-    visited: []bool, // Array of visited flags
+    adjLists: []?*Node,
+    visited: []bool,
 
     /// Deinitialize the graph by freeing allocated memory
     fn deinit(self: *Graph, alloc: Allocator) void {
-        // Free all nodes in adjacency lists
         for (self.adjLists) |nodePtr| {
             var node = nodePtr;
             while (node) |currentNode| {
@@ -48,16 +44,22 @@ fn createNode(alloc: Allocator, v: usize) !*Node {
 /// Function to create a graph
 fn createGraph(alloc: Allocator, vertices: usize) !*Graph {
     const graph = try alloc.create(Graph);
-    graph.numVertices = vertices;
+    errdefer alloc.destroy(graph);
 
-    graph.adjLists = try alloc.alloc(?*Node, vertices);
-    graph.visited = try alloc.alloc(bool, vertices);
+    const adjLists = try alloc.alloc(?*Node, vertices);
+    errdefer alloc.free(adjLists);
 
-    for (0..vertices) |i| {
-        graph.adjLists[i] = null;
-        graph.visited[i] = false;
-    }
+    const visited = try alloc.alloc(bool, vertices);
+    errdefer alloc.free(visited);
 
+    @memset(adjLists, null);
+    @memset(visited, false);
+
+    graph.* = Graph{
+        .numVertices = vertices,
+        .adjLists = adjLists,
+        .visited = visited,
+    };
     return graph;
 }
 
@@ -74,32 +76,43 @@ fn addEdge(alloc: Allocator, graph: *Graph, src: usize, dest: usize) !void {
     graph.adjLists[dest] = newNode;
 }
 
-/// DFS algorithm
-fn dfs(graph: *Graph, vertex: usize) void {
-    graph.visited[vertex] = true;
+/// Iterative DFS algorithm using an explicit heap stack to avoid stack overflow
+/// on deep graphs.
+fn dfs(alloc: Allocator, graph: *Graph, startVertex: usize) !void {
+    if (startVertex >= graph.numVertices) return;
 
-    var temp = graph.adjLists[vertex];
-    while (temp) |node| {
-        const adjVertex = node.vertex;
+    const stack = try alloc.alloc(usize, graph.numVertices);
+    defer alloc.free(stack);
 
-        if (!graph.visited[adjVertex]) {
-            dfs(graph, adjVertex);
+    var top: usize = 0;
+    graph.visited[startVertex] = true;
+    stack[top] = startVertex;
+    top += 1;
+
+    while (top > 0) {
+        top -= 1;
+        const vertex = stack[top];
+
+        var temp = graph.adjLists[vertex];
+        while (temp) |node| {
+            const adjVertex = node.vertex;
+            if (!graph.visited[adjVertex]) {
+                graph.visited[adjVertex] = true;
+                stack[top] = adjVertex;
+                top += 1;
+            }
+            temp = node.next;
         }
-        temp = node.next;
     }
 }
 
 /// Main function to demonstrate DFS and measure execution time.
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
+    const allocator = init.gpa;
     const N_values = [_]usize{ 1_000, 5_000, 10_000, 20_000, 50_000 };
 
     for (N_values) |N| {
-        if (N > MAX_NODES) {
-            print("N exceeds MAX_NODES limit.\n", .{});
-            continue;
-        }
-
         const graph = try createGraph(allocator, N);
         defer allocator.destroy(graph);
         defer graph.deinit(allocator);
@@ -113,7 +126,7 @@ pub fn main(init: std.process.Init) !void {
         const start = Timestamp.now(io, .awake);
 
         // Perform DFS starting from vertex 0
-        dfs(graph, 0);
+        try dfs(allocator, graph, 0);
 
         // Measure end time
         const end = Timestamp.now(io, .awake);

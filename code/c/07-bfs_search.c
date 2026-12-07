@@ -2,8 +2,6 @@
 #include <stdlib.h>
 #include <time.h>
 
-#define MAX_NODES 50000  // Adjust as needed
-
 /**
  * Node structure for adjacency list
  */
@@ -22,10 +20,11 @@ typedef struct Graph {
 } Graph;
 
 /**
- * Queue structure for BFS
+ * Dynamically sized Queue structure for BFS
  */
 typedef struct Queue {
-  int items[MAX_NODES];
+  int* items;
+  int capacity;
   int front;
   int rear;
 } Queue;
@@ -35,6 +34,10 @@ typedef struct Queue {
  */
 Node* createNode(int v) {
   Node* newNode = (Node*)malloc(sizeof(Node));
+  if (!newNode) {
+    fprintf(stderr, "Memory allocation failed\n");
+    exit(1);
+  }
   newNode->vertex = v;
   newNode->next = NULL;
   return newNode;
@@ -45,10 +48,18 @@ Node* createNode(int v) {
  */
 Graph* createGraph(int vertices) {
   Graph* graph = (Graph*)malloc(sizeof(Graph));
+  if (!graph) {
+    fprintf(stderr, "Memory allocation failed\n");
+    exit(1);
+  }
   graph->numVertices = vertices;
 
-  graph->adjLists = (Node**)malloc(vertices * sizeof(Node*));
-  graph->visited = (int*)malloc(vertices * sizeof(int));
+  graph->adjLists = (Node**)malloc((size_t)vertices * sizeof(Node*));
+  graph->visited = (int*)malloc((size_t)vertices * sizeof(int));
+  if (!graph->adjLists || !graph->visited) {
+    fprintf(stderr, "Memory allocation failed\n");
+    exit(1);
+  }
 
   for (int i = 0; i < vertices; i++) {
     graph->adjLists[i] = NULL;
@@ -74,57 +85,70 @@ void addEdge(Graph* graph, int src, int dest) {
 }
 
 /**
- * Function to create a queue
+ * Function to create a queue with the given capacity
  */
-Queue* createQueue() {
+Queue* createQueue(int capacity) {
   Queue* q = (Queue*)malloc(sizeof(Queue));
-  q->front = -1;
-  q->rear = -1;
+  if (!q) {
+    fprintf(stderr, "Memory allocation failed\n");
+    exit(1);
+  }
+  q->items = (int*)malloc((size_t)capacity * sizeof(int));
+  if (!q->items) {
+    fprintf(stderr, "Memory allocation failed\n");
+    exit(1);
+  }
+  q->capacity = capacity;
+  q->front = 0;
+  q->rear = 0;
   return q;
 }
 
 /**
  * Check if the queue is empty
  */
-int isEmpty(Queue* q) { return q->rear == -1; }
+int isEmpty(const Queue* q) { return q->front == q->rear; }
 
 /**
  * Enqueue function
  */
 void enqueue(Queue* q, int value) {
-  if (q->rear == MAX_NODES - 1)
-    printf("\nQueue is Full!!");
-  else {
-    if (q->front == -1) q->front = 0;
-    q->rear++;
-    q->items[q->rear] = value;
+  if (q->rear >= q->capacity) {
+    fprintf(stderr, "Queue is full\n");
+    return;
   }
+  q->items[q->rear++] = value;
 }
 
 /**
  * Dequeue function
  */
 int dequeue(Queue* q) {
-  int item;
   if (isEmpty(q)) {
-    printf("Queue is empty");
-    item = -1;
-  } else {
-    item = q->items[q->front];
-    q->front++;
-    if (q->front > q->rear) {
-      // Reset the queue
-      q->front = q->rear = -1;
-    }
+    fprintf(stderr, "Queue is empty\n");
+    return -1;
   }
-  return item;
+  return q->items[q->front++];
+}
+
+/**
+ * Free queue memory
+ */
+void freeQueue(Queue* q) {
+  free(q->items);
+  free(q);
 }
 
 /**
  * BFS algorithm
  */
 void bfs(Graph* graph, int startVertex) {
-  Queue* q = createQueue();
+  if (graph->numVertices <= 0 || startVertex < 0 ||
+      startVertex >= graph->numVertices) {
+    return;
+  }
+
+  Queue* q = createQueue(graph->numVertices);
 
   graph->visited[startVertex] = 1;
   enqueue(q, startVertex);
@@ -144,22 +168,18 @@ void bfs(Graph* graph, int startVertex) {
       temp = temp->next;
     }
   }
-  free(q);
+  freeQueue(q);
 }
 
 /**
  * Main function to demonstrate BFS and measure execution time.
  */
-int main() {
+int main(void) {
   int N_values[] = {1000, 5000, 10000, 20000, 50000};
-  int num_tests = sizeof(N_values) / sizeof(N_values[0]);
+  int num_tests = (int)(sizeof(N_values) / sizeof(N_values[0]));
 
   for (int t = 0; t < num_tests; t++) {
     int N = N_values[t];
-    if (N > MAX_NODES) {
-      printf("N exceeds MAX_NODES limit.\n");
-      continue;
-    }
 
     Graph* graph = createGraph(N);
 

@@ -12,8 +12,16 @@
  * @param max_value The maximum possible value in the array.
  */
 void counting_sort(int arr[], int n, int max_value) {
-  int *count = (int *)calloc(max_value + 1, sizeof(int));
-  int *output = (int *)malloc(n * sizeof(int));
+  if (n <= 1 || max_value < 0) return;
+
+  int *count = (int *)calloc((size_t)max_value + 1, sizeof(int));
+  int *output = (int *)malloc((size_t)n * sizeof(int));
+  if (!count || !output) {
+    free(count);
+    free(output);
+    fprintf(stderr, "Memory allocation failed\n");
+    exit(1);
+  }
 
   // Store the count of each element
   for (int i = 0; i < n; i++) count[arr[i]]++;
@@ -29,7 +37,7 @@ void counting_sort(int arr[], int n, int max_value) {
   }
 
   // Copy the output array to arr[]
-  memcpy(arr, output, n * sizeof(int));
+  memcpy(arr, output, (size_t)n * sizeof(int));
 
   // Free allocated memory
   free(count);
@@ -39,14 +47,18 @@ void counting_sort(int arr[], int n, int max_value) {
 /**
  * Main function to demonstrate Counting Sort and measure execution time.
  */
-int main() {
+int main(void) {
   int N_values[] = {100000, 200000, 400000, 800000};
-  int num_tests = sizeof(N_values) / sizeof(N_values[0]);
+  int num_tests = (int)(sizeof(N_values) / sizeof(N_values[0]));
   int max_value = 1000000;  // Define a maximum value for elements in the array
 
   for (int t = 0; t < num_tests; t++) {
     int N = N_values[t];
-    int *arr = (int *)malloc(N * sizeof(int));
+    int *arr = (int *)malloc((size_t)N * sizeof(int));
+    if (!arr) {
+      fprintf(stderr, "Memory allocation failed\n");
+      return 1;
+    }
 
     // Seed the random number generator
     srand(123);

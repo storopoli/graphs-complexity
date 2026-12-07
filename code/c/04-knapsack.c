@@ -18,9 +18,9 @@ int max(int a, int b) { return (a > b) ? a : b; }
  * @param n The number of items remaining to consider.
  * @return The maximum value that can be obtained with the given capacity.
  */
-int knapsack(int W, int weights[], int values[], int n) {
-  // Base case: no items left or no capacity left
-  if (n == 0 || W == 0) {
+int knapsack(int W, const int weights[], const int values[], int n) {
+  // Base case: no items left or invalid capacity
+  if (n <= 0 || W < 0) {
     return 0;
   }
 
@@ -42,11 +42,11 @@ int knapsack(int W, int weights[], int values[], int n) {
  * Main function to demonstrate the brute force solution for the knapsack
  * problem.
  */
-int main() {
+int main(void) {
   int values[] = {60, 100, 120};  // Values of the items
   int weights[] = {10, 20, 30};   // Weights of the items
   int W = 50;                     // Maximum capacity of the knapsack
-  int n = sizeof(values) / sizeof(values[0]);  // Number of items
+  int n = (int)(sizeof(values) / sizeof(values[0]));  // Number of items
 
   // Calculate the maximum value that can be carried in the knapsack
   int max_value = knapsack(W, weights, values, n);

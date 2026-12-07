@@ -1,63 +1,58 @@
 module Algorithms02TreeDetection where
 
-import Data.Array
-import qualified Data.Set as Set
+import Control.Monad (foldM)
+import Data.Array (Array, bounds, listArray, (!))
+import qualified Data.IntSet as IntSet
 
 -- | Graph represented as adjacency matrix
 type AdjMatrix = Array (Int, Int) Int
 
--- | Create adjacency matrix from list of lists
+-- | Create adjacency matrix from list of lists in O(V^2) time
 createAdjMatrix :: [[Int]] -> AdjMatrix
 createAdjMatrix matrix =
     let n = length matrix
-     in array
-            ((0, 0), (n - 1, n - 1))
-            [((i, j), (matrix !! i) !! j) | i <- [0 .. n - 1], j <- [0 .. n - 1]]
+     in listArray ((0, 0), (n - 1, n - 1)) (concat matrix)
 
 -- | Get number of vertices in the graph
 graphSize :: AdjMatrix -> Int
-graphSize arr = let ((_, _), (n, _)) = bounds arr in n + 1
+graphSize arr =
+    let ((r0, _), (r1, _)) = bounds arr
+     in if r1 < r0 then 0 else r1 - r0 + 1
 
-{- | Search for a cycle in a graph using DFS.
-Time complexity: O(V + E)
+{- | Single-pass DFS checking for cycles while threading visited vertices.
+Returns Nothing if a cycle is detected, or Just visitedSet otherwise.
+Time complexity: O(V^2) due to adjacency matrix
 Space complexity: O(V)
 -}
-searchCycle :: AdjMatrix -> Int -> Set.Set Int -> Int -> Bool
-searchCycle graph vertex visited parent =
-    let n = graphSize graph
-        newVisited = Set.insert vertex visited
-        neighbors = [i | i <- [0 .. n - 1], graph ! (vertex, i) == 1]
-     in any (checkNeighbor newVisited) neighbors
+dfsAcyclic :: AdjMatrix -> Int -> Int -> IntSet.IntSet -> Maybe IntSet.IntSet
+dfsAcyclic graph vertex parent visited =
+    foldM visitNeighbor newVisited neighbors
   where
-    checkNeighbor vis neighbor
-        | neighbor `Set.notMember` vis = searchCycle graph neighbor vis vertex
-        | neighbor /= parent = True -- Cycle detected (back edge to non-parent)
-        | otherwise = False
+    n = graphSize graph
+    newVisited = IntSet.insert vertex visited
+    neighbors = [i | i <- [0 .. n - 1], graph ! (vertex, i) /= 0]
+
+    visitNeighbor vis neighbor
+        | neighbor `IntSet.notMember` vis = dfsAcyclic graph neighbor vertex vis
+        | neighbor /= parent = Nothing -- Cycle detected (back edge to non-parent)
+        | otherwise = Just vis
 
 {- | Check if a graph is a tree.
-A graph is a tree if it is connected and has no cycles.
-Time complexity: O(V + E)
+A graph is a tree if it is non-empty, connected, and has no cycles.
+Time complexity: O(V^2) due to adjacency matrix
 Space complexity: O(V)
 -}
 isTree :: AdjMatrix -> Bool
-isTree graph =
-    let n = graphSize graph
-        visited = Set.empty
-        hasCycle = searchCycle graph 0 visited (-1)
-        allVisited = dfsVisitAll graph 0 Set.empty
-     in not hasCycle && Set.size allVisited == n
-
--- | Perform DFS to visit all reachable vertices
-dfsVisitAll :: AdjMatrix -> Int -> Set.Set Int -> Set.Set Int
-dfsVisitAll graph vertex visited
-    | vertex `Set.member` visited = visited
+isTree graph
+    | n == 0 = False
     | otherwise =
-        let n = graphSize graph
-            newVisited = Set.insert vertex visited
-            neighbors = [i | i <- [0 .. n - 1], graph ! (vertex, i) == 1, i `Set.notMember` newVisited]
-         in foldl (flip (dfsVisitAll graph)) newVisited neighbors
+        case dfsAcyclic graph 0 (-1) IntSet.empty of
+            Nothing -> False
+            Just visited -> IntSet.size visited == n
+  where
+    n = graphSize graph
 
--- | Test cases from the C implementation
+-- | Test cases matching the C and Zig implementations
 testCases :: [([[Int]], String)]
 testCases =
     [
@@ -78,7 +73,17 @@ testCases =
             , [1, 1, 0, 0, 1]
             , [0, 1, 1, 1, 0]
             ]
-        , "Test Case 2 (Not Tree)"
+        , "Test Case 2 (Not Tree - Cycle)"
+        )
+    ,
+        (
+            [ [0, 1, 0, 0, 0]
+            , [1, 0, 1, 0, 0]
+            , [0, 1, 0, 0, 0]
+            , [0, 0, 0, 0, 1]
+            , [0, 0, 0, 1, 0]
+            ]
+        , "Test Case 3 (Not Tree - Disconnected)"
         )
     ]
 

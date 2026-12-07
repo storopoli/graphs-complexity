@@ -2,9 +2,9 @@ module Algorithms17RecursionPalindrome where
 
 import Data.Array (Array, listArray, (!))
 
-{- | Check if a string is a palindrome recursively.
+{- | Check if a string is a palindrome recursively (exact character comparison).
 Time complexity: O(n)
-Space complexity: O(n) due to recursion stack
+Space complexity: O(n) for the indexed array (recursion itself is tail-recursive)
 -}
 isPalindromeRecursive :: String -> Bool
 isPalindromeRecursive str
@@ -26,7 +26,7 @@ Simple and linear-time for lists.
 isPalindrome :: String -> Bool
 isPalindrome s = s == reverse s
 
--- | Test strings for palindrome checking
+-- | Test strings for palindrome checking (matching C and Zig)
 testStrings :: [String]
 testStrings =
     [ "radar"
@@ -34,10 +34,10 @@ testStrings =
     , "hello"
     , "racecar"
     , "madam"
-    , "steponnopets" -- "step on no pets" without spaces
+    , "step on no pets"
     , ""
     , "abcba"
-    , "notapalindrome"
+    , "not a palindrome"
     ]
 
 -- | Test a single string with both implementations
@@ -45,11 +45,11 @@ testString :: String -> IO ()
 testString str = do
     putStrLn $ "Testing: \"" ++ str ++ "\""
     putStrLn $ "Recursive result: " ++ if isPalindromeRecursive str then "It's a palindrome." else "It's not a palindrome."
-    putStrLn $ "Pattern match result: " ++ if isPalindrome str then "It's a palindrome." else "It's not a palindrome."
+    putStrLn $ "Reverse result: " ++ if isPalindrome str then "It's a palindrome." else "It's not a palindrome."
     putStrLn ""
 
 run :: IO ()
 run = do
-    putStrLn "Palindrome Checker - Recursion vs Pattern Matching"
-    putStrLn "=================================================="
+    putStrLn "Palindrome Checker - Recursion vs Reverse"
+    putStrLn "========================================="
     mapM_ testString testStrings

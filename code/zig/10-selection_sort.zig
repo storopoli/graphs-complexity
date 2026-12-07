@@ -2,7 +2,6 @@ const std = @import("std");
 const print = std.debug.print;
 const time = std.time;
 const Timestamp = std.Io.Timestamp;
-const allocator = std.heap.page_allocator;
 const Random = std.Random;
 const mem = std.mem;
 
@@ -13,6 +12,8 @@ const mem = std.mem;
 /// - `arr`: The array to sort.
 fn selectionSort(arr: []usize) void {
     const n = arr.len;
+    if (n <= 1) return;
+
     for (0..n - 1) |i| {
         var min_index = i;
 
@@ -24,7 +25,9 @@ fn selectionSort(arr: []usize) void {
         }
 
         // Swap the found minimum element with the first unsorted element
-        mem.swap(usize, &arr[min_index], &arr[i]);
+        if (min_index != i) {
+            mem.swap(usize, &arr[min_index], &arr[i]);
+        }
     }
 }
 
@@ -33,8 +36,10 @@ fn selectionSort(arr: []usize) void {
 /// # Parameters
 ///
 /// - `arr`: The array to check.
-fn isSorted(arr: []usize) bool {
+fn isSorted(arr: []const usize) bool {
     const n = arr.len;
+    if (n <= 1) return true;
+
     for (0..n - 1) |i| {
         if (arr[i] > arr[i + 1]) {
             return false;
@@ -46,20 +51,21 @@ fn isSorted(arr: []usize) bool {
 /// Main function to demonstrate Selection Sort and measure execution time.
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
+    const allocator = init.gpa;
     const N_values = [_]usize{ 10_000, 20_000, 30_000, 40_000 };
 
-    // Seed the random number generator
-    var rng = Random.DefaultPrng.init(123); // Xoshiro256 is good enough
-
     for (N_values) |N| {
+        // Seed the random number generator per test for reproducibility
+        var rng = Random.DefaultPrng.init(123);
+        const rand = rng.random();
+
         // Allocate memory for the array
-        var arr = try allocator.alloc(usize, N);
+        const arr = try allocator.alloc(usize, N);
         defer allocator.free(arr);
 
         // Fill the array with random integers
         for (0..N) |i| {
-            const random_value: usize = rng.next() % N;
-            arr[i] = random_value;
+            arr[i] = rand.uintLessThan(usize, N);
         }
 
         // Measure the start time

@@ -15,14 +15,14 @@ knapsack ::
     Int ->
     -- | Maximum value that can be obtained with the given capacity
     Int
-knapsack _ _ _ 0 = 0
-knapsack 0 _ _ _ = 0
-knapsack w weights values n
-    | weights !! (n - 1) > w = knapsack w weights values (n - 1)
-    | otherwise = max includeItem excludeItem
+knapsack capacity weights values n
+    | capacity < 0 || n <= 0 = 0
+    | otherwise = go capacity (take n (zip weights values))
   where
-    includeItem = values !! (n - 1) + knapsack (w - weights !! (n - 1)) weights values (n - 1)
-    excludeItem = knapsack w weights values (n - 1)
+    go _ [] = 0
+    go w ((wt, val) : rest)
+        | wt > w = go w rest
+        | otherwise = max (val + go (w - wt) rest) (go w rest)
 
 run :: IO ()
 run = do

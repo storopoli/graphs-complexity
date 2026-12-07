@@ -1,5 +1,5 @@
 const std = @import("std");
-const print = @import("std").debug.print;
+const print = std.debug.print;
 
 /// Number of vertices in the graph
 const N = 5;
@@ -16,7 +16,7 @@ const N = 5;
 /// # Returns
 ///
 /// `true` if a cycle is found, `false` otherwise
-fn searchCycle(graph: *[N][N]i32, v: usize, visited: *[N]bool, parent: isize) bool {
+fn searchCycle(graph: *const [N][N]i32, v: usize, visited: *[N]bool, parent: isize) bool {
     visited[v] = true;
     for (0..N) |i| {
         if (graph.*[v][i] != 0) {
@@ -57,8 +57,8 @@ fn allVisited(visited: [N]bool) bool {
 /// # Returns
 ///
 /// `true` if the graph is a tree, `false` otherwise
-fn isTree(graph: *[N][N]i32) bool {
-    var visited: [N]bool = [_]bool{false} ** N;
+fn isTree(graph: *const [N][N]i32) bool {
+    var visited: [N]bool = @splat(false);
 
     // Perform depth-first search from vertex 0 to check if all vertices
     // are reachable (connected)
@@ -80,7 +80,7 @@ pub fn main() !void {
     //  |
     //  |
     // (3)-------(4)
-    var graph1: [N][N]i32 = .{
+    const graph1: [N][N]i32 = .{
         .{ 0, 1, 0, 1, 0 },
         .{ 1, 0, 1, 0, 0 },
         .{ 0, 1, 0, 0, 0 },
@@ -95,12 +95,25 @@ pub fn main() !void {
     //  |  /   \  |
     //  | /     \ |
     // (3)-------(4)
-    var graph2: [N][N]i32 = .{
+    const graph2: [N][N]i32 = .{
         .{ 0, 1, 0, 1, 0 },
         .{ 1, 0, 1, 1, 1 },
         .{ 0, 1, 0, 0, 1 },
         .{ 1, 1, 0, 0, 1 },
         .{ 0, 1, 1, 1, 0 },
     };
-    print("Test Case 1: Is Tree? {}\n", .{isTree(&graph2)});
+    print("Test Case 2: Is Tree? {}\n", .{isTree(&graph2)});
+
+    // Non-tree example (disconnected forest: 0-1-2 and 3-4)
+    // (0)--(1)--(2)
+    //
+    // (3)--(4)
+    const graph3: [N][N]i32 = .{
+        .{ 0, 1, 0, 0, 0 },
+        .{ 1, 0, 1, 0, 0 },
+        .{ 0, 1, 0, 0, 0 },
+        .{ 0, 0, 0, 0, 1 },
+        .{ 0, 0, 0, 1, 0 },
+    };
+    print("Test Case 3: Is Tree? {}\n", .{isTree(&graph3)});
 }

@@ -20,13 +20,17 @@ int linear_search(int arr[], int n, int x) {
 /**
  * Main function to demonstrate linear search and measure execution time.
  */
-int main() {
+int main(void) {
   int N_values[] = {1000000, 2000000, 4000000, 8000000, 16000000};
-  int num_tests = sizeof(N_values) / sizeof(N_values[0]);
+  int num_tests = (int)(sizeof(N_values) / sizeof(N_values[0]));
 
   for (int t = 0; t < num_tests; t++) {
     int N = N_values[t];
-    int *arr = (int *)malloc(N * sizeof(int));
+    int *arr = (int *)malloc((size_t)N * sizeof(int));
+    if (!arr) {
+      fprintf(stderr, "Memory allocation failed\n");
+      return 1;
+    }
 
     // Fill the array with sequential elements
     for (int i = 0; i < N; i++) {

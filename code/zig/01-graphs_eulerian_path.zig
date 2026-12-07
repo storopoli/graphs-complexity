@@ -3,30 +3,41 @@ const print = std.debug.print;
 
 /// Number of vertices in the graph
 const N = 5;
-/// Maximum length of the path
-const MAX_PATH_LENGTH = 20;
+/// Maximum number of edges in a simple undirected graph
+const MAX_EDGES = N * (N - 1) / 2;
+/// Maximum length of an Eulerian path/circuit (edges + 1)
+const MAX_PATH_LENGTH = MAX_EDGES + 1;
 
-/// Find Eulerian Path in a graph
+/// Find Eulerian Path or Circuit in an undirected graph using Hierholzer's algorithm.
 ///
 /// # Parameters
 ///
-/// - `graph`: Adjacency matrix of the graph
-fn findPath(graph: *[N][N]i32) void {
-    var numofadj: [N]i32 = [_]i32{0} ** N;
-    var stack: [N]i32 = [_]i32{0} ** N;
-    var path: [MAX_PATH_LENGTH]i32 = [_]i32{0} ** MAX_PATH_LENGTH;
+/// - `input_graph`: Adjacency matrix of the graph (not modified)
+fn findPath(input_graph: *const [N][N]i32) void {
+    var graph: [N][N]i32 = input_graph.*;
+    var numofadj: [N]i32 = @splat(0);
+    var stack: [MAX_PATH_LENGTH]usize = @splat(0);
+    var path: [MAX_PATH_LENGTH]usize = @splat(0);
     var top: usize = 0;
     var path_length: usize = 0;
+    var total_edges: usize = 0;
 
     // Find out number of edges each vertex has
     for (0..N) |i| {
         for (0..N) |j| {
-            numofadj[i] += graph.*[i][j];
+            numofadj[i] += graph[i][j];
         }
+        total_edges += @intCast(numofadj[i]);
+    }
+    total_edges /= 2;
+
+    if (total_edges == 0) {
+        print("No Solution\n", .{});
+        return;
     }
 
-    // Find out how many vertices have an odd number of edges
-    var startpoint: usize = 0;
+    // Find out how many vertices have an odd degree
+    var startpoint: ?usize = null;
     var numofodd: i32 = 0;
     var idx_i: usize = N;
     while (idx_i > 0) : (idx_i -= 1) {
@@ -37,37 +48,38 @@ fn findPath(graph: *[N][N]i32) void {
         }
     }
 
-    // If the number of vertices with odd number of edges is greater than two, return "No Solution".
-    if (numofodd > 2) {
+    // An undirected graph has an Eulerian path iff 0 or 2 vertices have odd degree
+    if (numofodd != 0 and numofodd != 2) {
         print("No Solution\n", .{});
         return;
     }
 
-    // Initialize empty stack and path; take the starting current as discussed
-    var cur: usize = startpoint;
-
-    // Loop will run until there is an element in the stack or current vertex has some neighbor.
-    while (top > 0 or numofadj[cur] > 0) {
-        // If current node has no neighbors, add it to path and pop stack; set new current to the popped element
-        if (numofadj[cur] == 0) {
-            path[path_length] = @intCast(cur);
-            path_length += 1;
-            if (top > 0) {
-                top -= 1;
-                cur = @intCast(stack[top]);
-            } else {
+    // For an Eulerian circuit (0 odd vertices), start at a vertex with edges
+    if (startpoint == null) {
+        for (0..N) |i| {
+            if (numofadj[i] > 0) {
+                startpoint = i;
                 break;
             }
         }
-        // If the current vertex has at least one neighbor, add the current vertex to stack,
-        // remove the edge between them, and set the current to its neighbor.
-        else {
+    }
+
+    var cur: usize = startpoint.?;
+
+    // Run Hierholzer's algorithm until stack is empty and current vertex has no edges
+    while (top > 0 or numofadj[cur] > 0) {
+        if (numofadj[cur] == 0) {
+            path[path_length] = cur;
+            path_length += 1;
+            top -= 1;
+            cur = stack[top];
+        } else {
             for (0..N) |j| {
-                if (graph.*[cur][j] == 1) {
-                    stack[top] = @intCast(cur);
+                if (graph[cur][j] == 1) {
+                    stack[top] = cur;
                     top += 1;
-                    graph.*[cur][j] = 0;
-                    graph.*[j][cur] = 0;
+                    graph[cur][j] = 0;
+                    graph[j][cur] = 0;
                     numofadj[cur] -= 1;
                     numofadj[j] -= 1;
                     cur = j;
@@ -78,25 +90,34 @@ fn findPath(graph: *[N][N]i32) void {
     }
 
     // Add the last vertex to the path
-    path[path_length] = @intCast(cur);
+    path[path_length] = cur;
     path_length += 1;
 
-    // Print the path
+    // Verify connectivity: all edges must have been traversed
+    if (path_length != total_edges + 1) {
+        print("No Solution\n", .{});
+        return;
+    }
+
+    // Print the path in forward order
     var idx: usize = path_length;
     while (idx > 0) : (idx -= 1) {
-        print("{d} -> ", .{path[idx - 1]});
+        print("{d}", .{path[idx - 1]});
+        if (idx > 1) {
+            print(" -> ", .{});
+        }
     }
     print("\n", .{});
 }
 
 /// Main function
 pub fn main() !void {
-    // Test case 1:
+    // Test case 1 (Eulerian path: odd vertices 1 and 4):
     // 0 --- 1
     // |    | \
     // |    2--3
     // 4
-    var graph1: [N][N]i32 = .{
+    const graph1: [N][N]i32 = .{
         .{ 0, 1, 0, 0, 1 },
         .{ 1, 0, 1, 1, 0 },
         .{ 0, 1, 0, 1, 0 },
@@ -107,11 +128,13 @@ pub fn main() !void {
     print("Test Case 1:\n", .{});
     findPath(&graph1);
 
-    // Test case 2:
-    //   0 -- 1 -- 2
-    //  /|  / \  | \
-    // 3--4      5
-    var graph2: [N][N]i32 = .{
+    // Test case 2 (No solution: 4 odd vertices 0, 1, 2, 4):
+    //   0 --- 1 --- 2
+    //   |\   / \   /|
+    //   | \ /   \ / |
+    //   |  4-----+  |
+    //   3-----------2 (3 connected to 0 and 2)
+    const graph2: [N][N]i32 = .{
         .{ 0, 1, 0, 1, 1 },
         .{ 1, 0, 1, 0, 1 },
         .{ 0, 1, 0, 1, 1 },
@@ -122,18 +145,43 @@ pub fn main() !void {
     print("Test Case 2:\n", .{});
     findPath(&graph2);
 
-    // Test case 3:
-    //   0 --- 1
-    //  /|\     |\
-    // 2  4---5  3
-    var graph3: [N][N]i32 = .{
-        .{ 0, 1, 1, 0, 1 },
-        .{ 1, 0, 0, 1, 1 },
-        .{ 1, 0, 0, 1, 0 },
+    // Test case 3 (Eulerian path: odd vertices 3 and 4, 7 edges):
+    //   0 --- 1 --- 2
+    //    \   / \   /
+    //     \ /   \ /
+    //      4 --- 3
+    const graph3: [N][N]i32 = .{
+        .{ 0, 1, 0, 0, 1 },
+        .{ 1, 0, 1, 1, 1 },
+        .{ 0, 1, 0, 1, 0 },
         .{ 0, 1, 1, 0, 1 },
         .{ 1, 1, 0, 1, 0 },
     };
 
     print("Test Case 3:\n", .{});
     findPath(&graph3);
+
+    // Test case 4 (Eulerian circuit with isolated vertex 0: triangle 1-2-3)
+    const graph4: [N][N]i32 = .{
+        .{ 0, 0, 0, 0, 0 },
+        .{ 0, 0, 1, 1, 0 },
+        .{ 0, 1, 0, 1, 0 },
+        .{ 0, 1, 1, 0, 0 },
+        .{ 0, 0, 0, 0, 0 },
+    };
+
+    print("Test Case 4:\n", .{});
+    findPath(&graph4);
+
+    // Test case 5 (Disconnected graph with two components: 0-1 and 2-3-4)
+    const graph5: [N][N]i32 = .{
+        .{ 0, 1, 0, 0, 0 },
+        .{ 1, 0, 0, 0, 0 },
+        .{ 0, 0, 0, 1, 1 },
+        .{ 0, 0, 1, 0, 1 },
+        .{ 0, 0, 1, 1, 0 },
+    };
+
+    print("Test Case 5:\n", .{});
+    findPath(&graph5);
 }
