@@ -374,19 +374,21 @@ a $V'$.
 
 == Isomorfismo
 
-Um isomorfismo entre os grafos $G$ e $H$ é uma bijeção#footnote[
-  uma função que estabelece uma correspondência biunívoca entre os elementos de
-  dois conjuntos.
-]
-$f: V(G) -> V(H)$ que preserva adjacência:
+#text(size: 14pt)[
+  Um isomorfismo entre os grafos $G$ e $H$ é uma bijeção#footnote[
+    uma função que estabelece uma correspondência biunívoca entre os elementos de
+    dois conjuntos.
+  ]
+  $f: V(G) -> V(H)$ que preserva adjacência:
 
-$ forall u, v in V(G), quad (u, v) in E(G) <==> (f(u), f(v)) in E(H) $
+  $ forall u, v in V(G), quad (u, v) in E(G) <==> (f(u), f(v)) in E(H) $
+]
 
 #align(horizon + center)[
   #figure(
     grid(
-      columns: 2,
-      gutter: 8mm,
+      columns: (1fr, 1fr),
+      gutter: 6mm,
       align: center + horizon,
       raw-render(
         ```dot
@@ -405,7 +407,7 @@ $ forall u, v in V(G), quad (u, v) in E(G) <==> (f(u), f(v)) in E(H) $
           e -- a;
         }
         ```,
-        width: 60%,
+        width: 55%,
       ),
       raw-render(
         ```dot
@@ -424,7 +426,7 @@ $ forall u, v in V(G), quad (u, v) in E(G) <==> (f(u), f(v)) in E(H) $
           5 -- 1;
         }
         ```,
-        width: 60%,
+        width: 55%,
       ),
     ),
     caption: [Grafos isomorfos $G$ e $H$ sob $f(a)=1, f(b)=2, f(c)=3, f(d)=4, f(e)=5$],
@@ -729,7 +731,7 @@ Uma *árvore enraizada* é obtida ao escolher um vértice como raiz.
         c -> {e, f};
       }
       ```,
-      width: 50%,
+      width: 36%,
     ),
     caption: "Árvore",
   ) <tree>
@@ -738,16 +740,18 @@ Uma *árvore enraizada* é obtida ao escolher um vértice como raiz.
 #pagebreak()
 
 #align(horizon)[
-  - *Raiz* (árvore enraizada): vértice inicial escolhido. Uma árvore enraizada
-    possui exatamente uma raiz.
-  - *Folha* (árvore enraizada): vértice sem filhos (sem arestas saindo na
-    representação direcionada).
-  - *Nível*: distância da raiz.
-  - *Altura*: nível máximo.
-  - *Pai*: vértice adjacente com nível imediatamente menor (exceto para a raiz).
-  - *Filho*: vértice adjacente com nível imediatamente maior.
-  - *Ancestral*: vértice no caminho da raiz até um vértice.
-  - *Descendente*: vértice na subárvore de um vértice.
+  #text(size: 12.5pt)[
+    - *Raiz* (árvore enraizada): vértice inicial escolhido. Uma árvore enraizada
+      possui exatamente uma raiz.
+    - *Folha* (árvore enraizada): vértice sem filhos (sem arestas saindo na
+      representação direcionada).
+    - *Nível*: distância da raiz.
+    - *Altura*: nível máximo.
+    - *Pai*: vértice adjacente com nível imediatamente menor (exceto para a raiz).
+    - *Filho*: vértice adjacente com nível imediatamente maior.
+    - *Ancestral*: vértice no caminho da raiz até um vértice.
+    - *Descendente*: vértice na subárvore de um vértice.
+  ]
 ]
 
 == Subárvores
@@ -869,7 +873,7 @@ altura entre suas subárvores esquerda e direita for no máximo 1.
         c -> {e, f};
       }
       ```,
-      width: 45%,
+      width: 36%,
     ),
     caption: "Árvore Balanceada",
   ) <balanced-tree>
@@ -1035,15 +1039,17 @@ altura entre suas subárvores esquerda e direita for no máximo 1.
 == Exemplos de Problemas $cal(P)$ e $cal(N P)$
 
 #align(horizon)[
-  - Classe $cal(P)$ (problemas de decisão):
-    - Busca de elemento ("$x$ está no _array_?")
-    - Conectividade em grafos ("Existe caminho entre $u$ e $v$?")
-    - Existência de caminho Euleriano
+  #text(size: 14pt)[
+    - Classe $cal(P)$ (problemas de decisão):
+      - Busca de elemento ("$x$ está no _array_?")
+      - Conectividade em grafos ("Existe caminho entre $u$ e $v$?")
+      - Existência de caminho Euleriano
 
-  - Classe $cal(N P)$ (problemas de decisão):
-    - Decisão de fatoração de inteiros ("$N$ tem fator $1 < d <= k$?")
-    - Existência de ciclo Hamiltoniano
-    - Problema do Caixeiro-Viajante (forma de decisão)
+    - Classe $cal(N P)$ (problemas de decisão):
+      - Decisão de fatoração de inteiros ("$N$ tem fator $1 < d <= k$?")
+      - Existência de ciclo Hamiltoniano
+      - Problema do Caixeiro-Viajante (forma de decisão)
+  ]
 ]
 
 == $cal(P)$ vs $cal(N P)$
@@ -1230,14 +1236,18 @@ altura entre suas subárvores esquerda e direita for no máximo 1.
 
 == Estruturas de Controle
 
-- *Estruturas Sequenciais*: complexidade constante $O(1)$
-- *Estruturas Condicionais*: complexidade constante $O(1)$ (mais o ramo executado)
-- *_Loop_ Simples* ($n$ iterações de custo $O(1)$): complexidade linear $O(n)$
-- *_Loop_ Aninhado* ($n times n$ iterações de custo $O(1)$): complexidade quadrática $O(n^2)$
-- *Recursão*:
-  - *Linear* ($T(n) = T(n-1) + O(1)$): complexidade linear $O(n)$
-  - *Divisão e conquista*: depende dos subproblemas e do trabalho por nível (ex.: $O(log n)$ na Busca Binária, $O(n log n)$ no _Merge Sort_)
-  - *Exponencial* (ex.: Fibonacci ingênuo): complexidade exponencial $O(2^n)$
+#align(horizon)[
+  #text(size: 13pt)[
+    - *Estruturas Sequenciais*: complexidade constante $O(1)$
+    - *Estruturas Condicionais*: complexidade constante $O(1)$ (mais o ramo executado)
+    - *_Loop_ Simples* ($n$ iterações de custo $O(1)$): complexidade linear $O(n)$
+    - *_Loop_ Aninhado* ($n times n$ iterações de custo $O(1)$): complexidade quadrática $O(n^2)$
+    - *Recursão*:
+      - *Linear* ($T(n) = T(n-1) + O(1)$): complexidade linear $O(n)$
+      - *Divisão e conquista*: depende dos subproblemas e do trabalho por nível (ex.: $O(log n)$ na Busca Binária, $O(n log n)$ no _Merge Sort_)
+      - *Exponencial* (ex.: Fibonacci ingênuo): complexidade exponencial $O(2^n)$
+  ]
+]
 
 == Estruturas Sequenciais
 
@@ -2154,7 +2164,7 @@ altura entre suas subárvores esquerda e direita for no máximo 1.
     kind: "algorithm",
     supplement: [Algoritmo],
     caption: [Busca em Profundidade],
-    text(size: 12pt)[
+    text(size: 10pt)[
       #pseudocode-list(
         title: smallcaps[dado um grafo $G$, um vértice $v$, e valor-alvo $T$:],
       )[
@@ -2177,7 +2187,7 @@ altura entre suas subárvores esquerda e direita for no máximo 1.
 === Exemplo em C (Recursivo)
 
 #align(horizon)[
-  #text(size: 13pt)[
+  #text(size: 10.5pt)[
     ```c
     int dfs(int grafo[][MAX], int atual, int visitado[], int n, int alvo) {
         if (atual == alvo)
@@ -2195,7 +2205,7 @@ altura entre suas subárvores esquerda e direita for no máximo 1.
     }
     ```
   ]
-  #text(size: 10pt)[
+  #text(size: 9pt)[
     Nota: usando matriz de adjacência o tempo é $O(V^2)$; com lista de adjacência é $O(V + E)$.
   ]
 ]
@@ -2373,13 +2383,12 @@ altura entre suas subárvores esquerda e direita for no máximo 1.
 === Exemplo em C
 
 #align(horizon)[
-  #text(size: 11pt)[
+  #text(size: 10pt)[
     ```c
     void bubble_sort(int arr[], int n) {
         for (int i = 0; i < n - 1; i++) {
             bool swapped = false;
-            // Os últimos i elementos já estão
-            // na posição correta
+            // Os últimos i elementos já estão na posição correta
             for (int j = 0; j < n - i - 1; j++) {
                 if (arr[j] > arr[j + 1]) {
                     // Troca arr[j] e arr[j + 1]
@@ -3168,7 +3177,7 @@ altura entre suas subárvores esquerda e direita for no máximo 1.
 == Comparação de Algoritmos de Ordenação
 
 #align(horizon)[
-  #text(size: 8.5pt)[
+  #text(size: 7.5pt)[
     #table(
       columns: 7,
       align: left + horizon,
@@ -3247,7 +3256,7 @@ altura entre suas subárvores esquerda e direita for no máximo 1.
       [Dígito],
     )
   ]
-  #text(size: 9pt)[
+  #text(size: 7.5pt)[
     Espaço _Quick Sort_: $O(log n)$ médio, $O(n)$ pior caso. _Heap Sort_: $O(1)$ iterativo, $O(log n)$ recursivo. _Counting Sort_: $k$ = intervalo. _Radix Sort_: $d$ = dígitos, $b$ = base.
   ]
 ]
@@ -3567,7 +3576,7 @@ altura entre suas subárvores esquerda e direita for no máximo 1.
     kind: "algorithm",
     supplement: [Algoritmo],
     caption: [Exemplo de Recursão],
-    text(size: 12pt)[
+    text(size: 11pt)[
       #pseudocode-list(
         title: smallcaps[Procedimento $p$(entrada $x$ de tamanho $n$)],
       )[
@@ -3583,13 +3592,15 @@ altura entre suas subárvores esquerda e direita for no máximo 1.
 
   #pagebreak()
 
-  - A árvore de chamadas tem um nó para cada chamada recursiva.
-  - Os nós-folha são os casos base da recursão:
-    subproblemas de tamanho menor que $k$ que não se resolvem recursivamente.
-  - Cada nó realiza uma quantidade de trabalho que corresponde ao tamanho do
-    subproblema $m$ dada por $f(m)$.
-  - A quantidade total de trabalho realizado pelo algoritmo completo é
-    a soma do trabalho realizado por todos os nós na árvore.
+  #text(size: 14pt)[
+    - A árvore de chamadas tem um nó para cada chamada recursiva.
+    - Os nós-folha são os casos base da recursão:
+      subproblemas de tamanho menor que $k$ que não se resolvem recursivamente.
+    - Cada nó realiza uma quantidade de trabalho que corresponde ao tamanho do
+      subproblema $m$ dada por $f(m)$.
+    - A quantidade total de trabalho realizado pelo algoritmo completo é
+      a soma do trabalho realizado por todos os nós na árvore.
+  ]
 
   #pagebreak()
 
@@ -3620,16 +3631,18 @@ altura entre suas subárvores esquerda e direita for no máximo 1.
 
   #pagebreak()
 
-  A solução dessa recorrência depende da relação entre $f(n)$ e $n^(log_b a)$.
+  #text(size: 13pt)[
+    A solução dessa recorrência depende da relação entre $f(n)$ e $n^(log_b a)$.
 
-  - *Caso 1*: Se $f(n) = O(n^(log_b a - epsilon))$ para alguma constante $epsilon > 0$,
-    então $T(n) = Theta(n^(log_b a))$.
+    - *Caso 1*: Se $f(n) = O(n^(log_b a - epsilon))$ para alguma constante $epsilon > 0$,
+      então $T(n) = Theta(n^(log_b a))$.
 
-  - *Caso 2*: Se $f(n) = Theta(n^(log_b a))$, então $T(n) = Theta(n^(log_b a) log n)$.
+    - *Caso 2*: Se $f(n) = Theta(n^(log_b a))$, então $T(n) = Theta(n^(log_b a) log n)$.
 
-  - *Caso 3*: Se $f(n) = Omega(n^(log_b a + epsilon))$ para alguma constante $epsilon > 0$
-    e se $a f(n/b) <= c f(n)$ para alguma constante $c < 1$ e todo $n$ suficientemente grande,
-    então $T(n) = Theta(f(n))$.
+    - *Caso 3*: Se $f(n) = Omega(n^(log_b a + epsilon))$ para alguma constante $epsilon > 0$
+      e se $a f(n/b) <= c f(n)$ para alguma constante $c < 1$ e todo $n$ suficientemente grande,
+      então $T(n) = Theta(f(n))$.
+  ]
 ]
 
 == Exemplo: _Merge Sort_
@@ -3992,7 +4005,7 @@ altura entre suas subárvores esquerda e direita for no máximo 1.
 == Conclusão
 
 #align(horizon)[
-  #text(size: 14pt)[
+  #text(size: 12pt)[
     - *Vantagens:*
       - Pode garantir a solução ótima global quando o modelo de PD é válido.
       - Evita computações redundantes.

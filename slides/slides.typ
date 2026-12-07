@@ -367,19 +367,21 @@ includes *all edges of $G$* whose endpoints both belong to $V'$.
 
 == Isomorphism
 
-An isomorphism between graphs $G$ and $H$ is a bijection#footnote[
-  a function that establishes a one-to-one correspondence between the elements of
-  two sets.
-]
-$f: V(G) -> V(H)$ that preserves adjacency:
+#text(size: 14pt)[
+  An isomorphism between graphs $G$ and $H$ is a bijection#footnote[
+    a function that establishes a one-to-one correspondence between the elements of
+    two sets.
+  ]
+  $f: V(G) -> V(H)$ that preserves adjacency:
 
-$ forall u, v in V(G), quad (u, v) in E(G) <==> (f(u), f(v)) in E(H) $
+  $ forall u, v in V(G), quad (u, v) in E(G) <==> (f(u), f(v)) in E(H) $
+]
 
 #align(horizon + center)[
   #figure(
     grid(
-      columns: 2,
-      gutter: 8mm,
+      columns: (1fr, 1fr),
+      gutter: 6mm,
       align: center + horizon,
       raw-render(
         ```dot
@@ -398,7 +400,7 @@ $ forall u, v in V(G), quad (u, v) in E(G) <==> (f(u), f(v)) in E(H) $
           e -- a;
         }
         ```,
-        width: 60%,
+        width: 55%,
       ),
       raw-render(
         ```dot
@@ -417,7 +419,7 @@ $ forall u, v in V(G), quad (u, v) in E(G) <==> (f(u), f(v)) in E(H) $
           5 -- 1;
         }
         ```,
-        width: 60%,
+        width: 55%,
       ),
     ),
     caption: [Isomorphic graphs $G$ and $H$ under $f(a)=1, f(b)=2, f(c)=3, f(d)=4, f(e)=5$],
@@ -721,7 +723,7 @@ A *rooted tree* is obtained by selecting one vertex as the root.
         c -> {e, f};
       }
       ```,
-      width: 50%,
+      width: 36%,
     ),
     caption: "Tree",
   ) <tree>
@@ -730,17 +732,19 @@ A *rooted tree* is obtained by selecting one vertex as the root.
 #pagebreak()
 
 #align(horizon)[
-  - *Root* (rooted tree): designated starting vertex. A rooted tree has exactly
-    one root.
-  - *Leaf* (rooted tree): vertex with no children (no outgoing edges in the
-    directed representation).
-  - *Level*: distance from the root.
-  - *Height*: maximum level.
-  - *Parent*: unique adjacent vertex one level closer to the root (except for
-    the root).
-  - *Child*: adjacent vertex one level farther from the root.
-  - *Ancestor*: any vertex on the path from the root to a given vertex.
-  - *Descendant*: any vertex in the subtree of a given vertex.
+  #text(size: 12.5pt)[
+    - *Root* (rooted tree): designated starting vertex. A rooted tree has exactly
+      one root.
+    - *Leaf* (rooted tree): vertex with no children (no outgoing edges in the
+      directed representation).
+    - *Level*: distance from the root.
+    - *Height*: maximum level.
+    - *Parent*: unique adjacent vertex one level closer to the root (except for
+      the root).
+    - *Child*: adjacent vertex one level farther from the root.
+    - *Ancestor*: any vertex on the path from the root to a given vertex.
+    - *Descendant*: any vertex in the subtree of a given vertex.
+  ]
 ]
 
 == Subtrees
@@ -862,7 +866,7 @@ between its left and right subtrees is at most 1.
         c -> {e, f};
       }
       ```,
-      width: 45%,
+      width: 36%,
     ),
     caption: "Balanced Tree",
   ) <balanced-tree>
@@ -1029,15 +1033,17 @@ between its left and right subtrees is at most 1.
 == Examples of $cal(P)$ and $cal(N P)$ Problems
 
 #align(horizon)[
-  - Class $cal(P)$ (decision problems):
-    - Element search ("Is $x$ in the array?")
-    - Graph connectivity ("Is there a path between $u$ and $v$?")
-    - Existence of an Eulerian path
+  #text(size: 14pt)[
+    - Class $cal(P)$ (decision problems):
+      - Element search ("Is $x$ in the array?")
+      - Graph connectivity ("Is there a path between $u$ and $v$?")
+      - Existence of an Eulerian path
 
-  - Class $cal(N P)$ (decision problems):
-    - Integer factorization decision ("Does $N$ have a factor $1 < d <= k$?")
-    - Existence of a Hamiltonian cycle
-    - Traveling Salesman Problem (decision form)
+    - Class $cal(N P)$ (decision problems):
+      - Integer factorization decision ("Does $N$ have a factor $1 < d <= k$?")
+      - Existence of a Hamiltonian cycle
+      - Traveling Salesman Problem (decision form)
+  ]
 ]
 
 == $cal(P)$ vs $cal(N P)$
@@ -1222,14 +1228,18 @@ between its left and right subtrees is at most 1.
 
 == Control Structures
 
-- *Sequential Structures*: constant complexity $O(1)$
-- *Conditional Structures*: constant complexity $O(1)$ (plus the executed branch)
-- *Simple Loop* ($n$ iterations of $O(1)$ work): linear complexity $O(n)$
-- *Nested Loop* ($n times n$ iterations of $O(1)$ work): quadratic complexity $O(n^2)$
-- *Recursion*:
-  - *Linear* ($T(n) = T(n-1) + O(1)$): linear complexity $O(n)$
-  - *Divide-and-Conquer*: depends on subproblems and per-level work (e.g., $O(log n)$ for Binary Search, $O(n log n)$ for Merge Sort)
-  - *Exponential* (e.g., naive Fibonacci): exponential complexity $O(2^n)$
+#align(horizon)[
+  #text(size: 13pt)[
+    - *Sequential Structures*: constant complexity $O(1)$
+    - *Conditional Structures*: constant complexity $O(1)$ (plus the executed branch)
+    - *Simple Loop* ($n$ iterations of $O(1)$ work): linear complexity $O(n)$
+    - *Nested Loop* ($n times n$ iterations of $O(1)$ work): quadratic complexity $O(n^2)$
+    - *Recursion*:
+      - *Linear* ($T(n) = T(n-1) + O(1)$): linear complexity $O(n)$
+      - *Divide-and-Conquer*: depends on subproblems and per-level work (e.g., $O(log n)$ for Binary Search, $O(n log n)$ for Merge Sort)
+      - *Exponential* (e.g., naive Fibonacci): exponential complexity $O(2^n)$
+  ]
+]
 
 == Sequential Structures
 
@@ -2138,7 +2148,7 @@ between its left and right subtrees is at most 1.
     kind: "algorithm",
     supplement: [Algorithm],
     caption: [Depth-first Search],
-    text(size: 12pt)[
+    text(size: 10pt)[
       #pseudocode-list(
         title: smallcaps[given a graph $G$, a vertex $v$, and target value $T$:],
       )[
@@ -2161,7 +2171,7 @@ between its left and right subtrees is at most 1.
 === Example in C (Recursive)
 
 #align(horizon)[
-  #text(size: 14pt)[
+  #text(size: 10.5pt)[
     ```c
     int dfs(int graph[][MAX], int current, int visited[], int n, int target) {
         if (current == target)
@@ -2179,7 +2189,7 @@ between its left and right subtrees is at most 1.
     }
     ```
   ]
-  #text(size: 10pt)[
+  #text(size: 9pt)[
     Note: using an adjacency matrix runs in $O(V^2)$; an adjacency list achieves $O(V + E)$.
   ]
 ]
@@ -3151,7 +3161,7 @@ between its left and right subtrees is at most 1.
 == Comparison of Sorting Algorithms
 
 #align(horizon)[
-  #text(size: 8.5pt)[
+  #text(size: 7.5pt)[
     #table(
       columns: 7,
       align: left + horizon,
@@ -3230,7 +3240,7 @@ between its left and right subtrees is at most 1.
       [Digit],
     )
   ]
-  #text(size: 9pt)[
+  #text(size: 7.5pt)[
     Quick Sort space: $O(log n)$ average, $O(n)$ worst case. Heap Sort space: $O(1)$ iterative, $O(log n)$ recursive. Counting Sort: $k$ = value range. Radix Sort: $d$ = digits, $b$ = base.
   ]
 ]
@@ -3600,16 +3610,18 @@ between its left and right subtrees is at most 1.
 
   #pagebreak()
 
-  The solution to this recurrence depends on the relationship between $f(n)$ and $n^(log_b a)$.
+  #text(size: 13pt)[
+    The solution to this recurrence depends on the relationship between $f(n)$ and $n^(log_b a)$.
 
-  - *Case 1*: if $f(n) = O(n^(log_b a - epsilon))$ for some constant $epsilon > 0$,
-    then $T(n) = Theta(n^(log_b a))$.
+    - *Case 1*: if $f(n) = O(n^(log_b a - epsilon))$ for some constant $epsilon > 0$,
+      then $T(n) = Theta(n^(log_b a))$.
 
-  - *Case 2*: if $f(n) = Theta(n^(log_b a))$, then $T(n) = Theta(n^(log_b a) log n)$.
+    - *Case 2*: if $f(n) = Theta(n^(log_b a))$, then $T(n) = Theta(n^(log_b a) log n)$.
 
-  - *Case 3*: if $f(n) = Omega(n^(log_b a + epsilon))$ for some constant $epsilon > 0$
-    and if $a f(n/b) <= c f(n)$ for some constant $c < 1$ and all sufficiently large $n$,
-    then $T(n) = Theta(f(n))$.
+    - *Case 3*: if $f(n) = Omega(n^(log_b a + epsilon))$ for some constant $epsilon > 0$
+      and if $a f(n/b) <= c f(n)$ for some constant $c < 1$ and all sufficiently large $n$,
+      then $T(n) = Theta(f(n))$.
+  ]
 ]
 
 == Example: _Merge Sort_
@@ -3971,7 +3983,7 @@ between its left and right subtrees is at most 1.
 == Conclusion
 
 #align(horizon)[
-  #text(size: 14pt)[
+  #text(size: 12pt)[
     - *Advantages:*
       - Can guarantee the globally optimal solution when the DP model is valid.
       - Avoids redundant computations.
