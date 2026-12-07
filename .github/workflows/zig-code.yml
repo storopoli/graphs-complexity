@@ -20,6 +20,8 @@ jobs:
 
       - name: Setup zig
         uses: mlugg/setup-zig@v2
+        with:
+          version: 0.16.0
 
       - name: Setup just
         uses: extractions/setup-just@v4
